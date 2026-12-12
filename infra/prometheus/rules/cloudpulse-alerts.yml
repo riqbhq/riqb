@@ -1,0 +1,84 @@
+# Prometheus alert rules for CloudPulse.
+#
+# The CloudPulse backend already raises instant threshold alerts itself. These
+# rules complement it with conditions only a time-series database can express:
+# trends over long windows, latency percentiles, SLO-style availability and the
+# health of the monitoring stack. Firing alerts are routed by Alertmanager back
+# to the CloudPulse webhook, so they appear in the dashboard's alert center.
+groups:
+  - name: cloudpulse-host
+    rules:
+      - alert: HostCpuSustainedHigh
+        expr: avg_over_time(cloudpulse_cpu_usage_percent[10m]) > 85
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "CPU has averaged above 85% for 10 minutes"
+          description: "10-minute average CPU utilisation is {{ $value | printf \"%.1f\" }}%."
+
+      - alert: HostMemorySustainedHigh
+        expr: avg_over_time(cloudpulse_memory_usage_percent[10m]) > 90
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Memory has averaged above 90% for 10 minutes"
+          description: "10-minute average memory utilisation is {{ $value | printf \"%.1f\" }}%."
+
+      - alert: HostDiskFillingUp
+        expr: |
+          predict_linear(cloudpulse_disk_used_bytes[1h], 24 * 3600) > cloudpulse_disk_total_bytes
+          and cloudpulse_disk_usage_percent > 70
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk is predicted to fill up within 24 hours"
+          description: "At the current growth rate the monitored volume will be full within a day."
+
+  - name: cloudpulse-services
+    rules:
+      - alert: ServiceAvailabilityLow
+        expr: avg_over_time(cloudpulse_service_up[15m]) < 0.9
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.service }} availability below 90% (15m)"
+          description: "{{ $labels.service }} answered {{ $value | humanizePercentage }} of health checks over the last 15 minutes."
+
+      - alert: ServiceLatencyP95High
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le, service) (rate(cloudpulse_service_check_duration_seconds_bucket[5m]))
+          ) > 0.75
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.service }} p95 latency above 750 ms"
+          description: "95th percentile health-check latency is {{ $value | humanizeDuration }}."
+
+      - alert: ServiceCheckErrorsElevated
+        expr: |
+          sum by (service) (rate(cloudpulse_service_checks_total{result="failure"}[10m]))
+            / sum by (service) (rate(cloudpulse_service_checks_total[10m])) > 0.25
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.service }} fails more than 25% of health checks"
+          description: "Failure ratio over 10 minutes is {{ $value | humanizePercentage }}."
+
+  - name: cloudpulse-stack
+    rules:
+      - alert: MonitoringTargetDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Scrape target {{ $labels.job }} is down"
+          description: "Prometheus cannot scrape {{ $labels.instance }} ({{ $labels.job }})."

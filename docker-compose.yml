@@ -1,0 +1,154 @@
+# CloudPulse — full monitoring stack.
+#
+#   docker compose up -d --build
+#
+# Optional: copy .env.example to .env to change ports, thresholds or the
+# Grafana admin credentials. Every value has a working default.
+
+name: cloudpulse
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  backend:
+    <<: *restart
+    build:
+      context: ./backend
+    image: cloudpulse/backend:local
+    environment:
+      CLOUDPULSE_ENVIRONMENT: ${CLOUDPULSE_ENVIRONMENT:-docker}
+      CLOUDPULSE_LOG_LEVEL: ${CLOUDPULSE_LOG_LEVEL:-INFO}
+      CLOUDPULSE_SAMPLE_INTERVAL_SECONDS: ${CLOUDPULSE_SAMPLE_INTERVAL_SECONDS:-5}
+      CLOUDPULSE_HISTORY_SIZE: ${CLOUDPULSE_HISTORY_SIZE:-720}
+      CLOUDPULSE_CPU_WARNING_THRESHOLD: ${CLOUDPULSE_CPU_WARNING_THRESHOLD:-75}
+      CLOUDPULSE_CPU_CRITICAL_THRESHOLD: ${CLOUDPULSE_CPU_CRITICAL_THRESHOLD:-90}
+      CLOUDPULSE_MEMORY_WARNING_THRESHOLD: ${CLOUDPULSE_MEMORY_WARNING_THRESHOLD:-80}
+      CLOUDPULSE_MEMORY_CRITICAL_THRESHOLD: ${CLOUDPULSE_MEMORY_CRITICAL_THRESHOLD:-92}
+      CLOUDPULSE_DISK_WARNING_THRESHOLD: ${CLOUDPULSE_DISK_WARNING_THRESHOLD:-85}
+      CLOUDPULSE_DISK_CRITICAL_THRESHOLD: ${CLOUDPULSE_DISK_CRITICAL_THRESHOLD:-95}
+      CLOUDPULSE_ALERT_SUSTAIN_SAMPLES: ${CLOUDPULSE_ALERT_SUSTAIN_SAMPLES:-3}
+      CLOUDPULSE_SERVICES_FILE: /config/services.yaml
+      CLOUDPULSE_DISK_PATH: /
+      CLOUDPULSE_CORS_ORIGINS: http://localhost:${CLOUDPULSE_UI_PORT:-8080}
+      CLOUDPULSE_GRAFANA_URL: http://localhost:${GRAFANA_PORT:-3000}
+      CLOUDPULSE_PROMETHEUS_URL: http://localhost:${PROMETHEUS_PORT:-9090}
+      CLOUDPULSE_ALERTMANAGER_URL: http://localhost:${ALERTMANAGER_PORT:-9093}
+    volumes:
+      - ./infra/cloudpulse/services.docker.yaml:/config/services.yaml:ro
+    ports:
+      - "${CLOUDPULSE_API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks: [cloudpulse]
+
+  frontend:
+    <<: *restart
+    build:
+      context: ./frontend
+    image: cloudpulse/frontend:local
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${CLOUDPULSE_UI_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    networks: [cloudpulse]
+
+  prometheus:
+    <<: *restart
+    image: prom/prometheus:v3.17.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-15d}
+      - --web.enable-lifecycle
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/prometheus/rules:/etc/prometheus/rules:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    depends_on:
+      backend:
+        condition: service_healthy
+      alertmanager:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9090/-/healthy || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks: [cloudpulse]
+
+  alertmanager:
+    <<: *restart
+    image: prom/alertmanager:v0.35.1
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    volumes:
+      - ./infra/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    ports:
+      - "${ALERTMANAGER_PORT:-9093}:9093"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9093/-/healthy || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks: [cloudpulse]
+
+  grafana:
+    <<: *restart
+    image: grafana/grafana:13.4.0
+    # GF_SECURITY_ADMIN_USER / GF_SECURITY_ADMIN_PASSWORD come from .env when
+    # present. Without them Grafana uses admin/admin and asks for a new
+    # password at first login. Anonymous visitors get read-only access.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      GF_PROMETHEUS_URL: http://prometheus:9090
+      GF_AUTH_ANONYMOUS_ENABLED: ${GRAFANA_ANONYMOUS_ENABLED:-true}
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/cloudpulse-overview.json
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health || curl -fsS http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks: [cloudpulse]
+
+networks:
+  cloudpulse:
+    name: cloudpulse
+
+volumes:
+  prometheus-data:
+  grafana-data:
+  alertmanager-data:

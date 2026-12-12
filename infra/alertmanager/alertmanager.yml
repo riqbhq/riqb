@@ -1,0 +1,21 @@
+# Alertmanager configuration: route every alert to the CloudPulse webhook so
+# Prometheus-evaluated alerts show up in the CloudPulse alert center.
+route:
+  receiver: cloudpulse
+  group_by: ["alertname", "service"]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 4h
+
+receivers:
+  - name: cloudpulse
+    webhook_configs:
+      - url: http://backend:8000/api/alertmanager/webhook
+        send_resolved: true
+        max_alerts: 50
+
+inhibit_rules:
+  # While the backend itself is unreachable, suppress the alerts derived from
+  # its metrics: they would only be noise.
+  - source_matchers: ['alertname = "MonitoringTargetDown"', 'job = "cloudpulse"']
+    target_matchers: ['severity = "warning"']
