@@ -83,7 +83,7 @@ All screenshots are of the running application with real measurements from the d
 | Frontend | React 19, TypeScript 6, Vite 8, Tailwind CSS 4, Recharts 3, Lucide icons, React Router 7 |
 | Observability | Prometheus 3.17, Alertmanager 0.35, Grafana 13.4 |
 | Infrastructure | Docker (multi-stage builds, non-root backend), Docker Compose, nginx |
-| Quality and CI | Pytest (57 tests), Ruff, ESLint 10 + typescript-eslint, `tsc`, GitHub Actions, promtool, amtool |
+| Quality and CI | Pytest (58 tests), Ruff, ESLint 10 + typescript-eslint, `tsc`, GitHub Actions, promtool, amtool |
 
 ## Architecture
 
@@ -325,7 +325,7 @@ curl -s http://localhost:8000/api/overview
 ## Testing
 
 ```bash
-# Backend: lint, format check, 57 tests
+# Backend: lint, format check, 58 tests
 cd backend
 ruff check . && ruff format --check .
 pytest -v

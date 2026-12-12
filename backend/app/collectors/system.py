@@ -10,6 +10,7 @@ import os
 import platform
 import socket
 import sys
+import threading
 import time
 from collections import deque
 from datetime import UTC, datetime, timedelta
@@ -31,6 +32,9 @@ class SystemCollector:
         self.disk_path = disk_path if os.path.exists(disk_path) else os.path.abspath(os.sep)
         self.history: deque[SystemSnapshot] = deque(maxlen=history_size)
         self._last_net: tuple[float, int, int] | None = None
+        # Samples may be taken from the sampler thread and from request handlers;
+        # the lock keeps the history in timestamp order and network deltas sane.
+        self._lock = threading.Lock()
         # Prime psutil's CPU counters so the first real sample is meaningful.
         psutil.cpu_percent(interval=None)
         psutil.cpu_percent(interval=None, percpu=True)
@@ -78,7 +82,11 @@ class SystemCollector:
             return None
 
     def sample(self) -> SystemSnapshot:
-        """Take a measurement and append it to the history buffer."""
+        """Take a measurement and append it to the history buffer (thread-safe)."""
+        with self._lock:
+            return self._sample_locked()
+
+    def _sample_locked(self) -> SystemSnapshot:
         if not self.history:
             # The first reading needs a real measurement window: psutil reports
             # utilisation since the previous call, which was only just primed.

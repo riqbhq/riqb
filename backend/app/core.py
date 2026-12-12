@@ -88,13 +88,14 @@ class CloudPulse:
     async def _sample_loop(self) -> None:
         interval = self.settings.sample_interval_seconds
         while True:
+            # start() already took the first sample, so wait one interval first.
+            await asyncio.sleep(interval)
             try:
                 # psutil calls can block briefly, so sample in a worker thread and
                 # update shared state back on the event loop.
                 self._process(await asyncio.to_thread(self.collector.sample))
             except Exception:  # pragma: no cover - keep sampling no matter what
                 log.exception("System metric collection failed")
-            await asyncio.sleep(interval)
 
     async def start(self, *, run_service_monitor: bool = True) -> None:
         self.collect()

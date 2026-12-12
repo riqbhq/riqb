@@ -49,6 +49,18 @@ def test_metrics_history_returns_samples(client, platform):
     assert timestamps == sorted(timestamps)
 
 
+def test_concurrent_samples_keep_history_ordered(platform):
+    import threading
+
+    threads = [threading.Thread(target=platform.collect) for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    stamps = [s.timestamp for s in platform.collector.history]
+    assert stamps == sorted(stamps)
+
+
 def test_metrics_history_validates_window(client):
     assert client.get("/api/metrics/history", params={"window": 5}).status_code == 422
 
