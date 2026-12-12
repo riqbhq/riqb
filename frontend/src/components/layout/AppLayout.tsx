@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useLiveData } from "../../context/live-context";
 import { useNow } from "../../hooks/usePolling";
+import { formatDuration } from "../../lib/format";
 import { cx } from "../../lib/status";
 import type { HealthState } from "../../lib/api";
 
@@ -186,7 +187,7 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-ink">{TITLES[pathname] ?? "CloudPulse"}</p>
         <p className="hidden text-xs text-ink-3 sm:block">
-          {overview.data ? `Host uptime ${Math.floor(overview.data.uptime_seconds / 3600)}h` : "Connecting…"}
+          {overview.data ? `Host uptime ${formatDuration(overview.data.uptime_seconds)}` : "Connecting…"}
         </p>
       </div>
 

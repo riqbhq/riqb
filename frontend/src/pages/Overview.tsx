@@ -233,7 +233,7 @@ export default function OverviewPage() {
           icon={Clock}
           loading={!ov}
           value={formatDuration(ov?.uptime_seconds)}
-          sub={snap ? `${snap.process_count} running processes` : undefined}
+          sub={snap ? `${snap.process_count} running ${snap.process_count === 1 ? "process" : "processes"}` : undefined}
         >
           <div className="grid grid-cols-2 gap-3 border-t border-line pt-3 text-xs">
             <div>
