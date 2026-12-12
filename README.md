@@ -60,7 +60,7 @@ The whole stack starts with `docker compose up -d --build`, and every number on 
 - Prometheus alert rules for trends (10 m averages, 24 h disk fill prediction, p95 latency, availability SLOs), routed by Alertmanager to a CloudPulse webhook
 
 **Grafana integration**
-- Provisioned Prometheus data source and a 19-panel *CloudPulse — Infrastructure Overview* dashboard
+- Provisioned Prometheus data source and a 16-panel *CloudPulse — Infrastructure Overview* dashboard (in three sections)
 - CPU, memory, disk and network panels, a service availability timeline, response time, p95 latency, failure ratio, active alerts and scrape target health
 
 ## Screenshots
