@@ -10,7 +10,7 @@
 
 منصة مفتوحة المصدر لمراقبة البنية التحتية السحابية وموثوقية المواقع، صُممت في الرياض.
 
-[English](README.md) · [الموقع](https://sauddd717.github.io/riqb/) · [دليل الهوية](docs/brand/BRAND.md) · [حزمة الإطلاق](docs/launch/LAUNCH.md)
+[English](README.md) · [الموقع](https://riqb.pages.dev/) · [دليل الهوية](docs/brand/BRAND.md) · [حزمة الإطلاق](docs/launch/LAUNCH.md)
 
 ![لوحة رِقب بالعربية](docs/screenshots/ar/overview.png)
 
@@ -56,7 +56,7 @@
 </div>
 
 ```bash
-git clone https://github.com/sauddd717/riqb.git
+git clone https://github.com/riqbhq/riqb.git
 cd riqb
 cp .env.example .env        # اختياري: المنافذ والحدود وكلمة مرور Grafana
 docker compose up -d --build --wait

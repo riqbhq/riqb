@@ -10,9 +10,9 @@
 checks, alerting and a Prometheus + Grafana + Alertmanager stack, all running locally with one command. The
 dashboard speaks Arabic (right-to-left) and English.**
 
-[العربية](README.ar.md) · [Website](https://sauddd717.github.io/riqb/) · [Brand guide](docs/brand/BRAND.md) · [Launch kit](docs/launch/LAUNCH.md)
+[العربية](README.ar.md) · [Website](https://riqb.pages.dev/) · [Brand guide](docs/brand/BRAND.md) · [Launch kit](docs/launch/LAUNCH.md)
 
-[![CI](https://github.com/sauddd717/riqb/actions/workflows/ci.yml/badge.svg)](https://github.com/sauddd717/riqb/actions/workflows/ci.yml)
+[![CI](https://github.com/riqbhq/riqb/actions/workflows/ci.yml/badge.svg)](https://github.com/riqbhq/riqb/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.168-009688?logo=fastapi&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
@@ -204,7 +204,7 @@ riqb/
 Requirements: Docker Engine 24+ with Compose v2.24 or newer.
 
 ```bash
-git clone https://github.com/sauddd717/riqb.git
+git clone https://github.com/riqbhq/riqb.git
 cd riqb
 
 # Optional: customise ports, thresholds and the Grafana admin password
@@ -428,9 +428,7 @@ GitHub-hosted runners only:
 4. **Integration**: `docker compose up --build --wait`, then checks that the UI and API respond with their
    security headers and guards, Prometheus scrapes RIQB and loaded its rules, Grafana provisioned the
    dashboard, and Alertmanager is ready
-
-[`.github/workflows/pages.yml`](.github/workflows/pages.yml) checks that every file the landing page references
-exists, then deploys `site/` to GitHub Pages.
+   The infrastructure job also checks that every file the landing page references exists.
 
 ## Upgrading from CloudPulse
 
@@ -460,12 +458,11 @@ RIQB also publishes its ports on `127.0.0.1` only. If you reached CloudPulse fro
 
 ## Landing page
 
-**Live at https://sauddd717.github.io/riqb/**
+**Live at https://riqb.pages.dev/**
 
 [`site/`](site/) is a static, dependency-free bilingual landing page (Arabic by default, English on request)
-with self-hosted fonts and no third-party requests.
-[`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes it to GitHub Pages whenever a change
-under `site/` reaches `main`. See [site/README.md](site/README.md).
+with self-hosted fonts and no third-party requests. Cloudflare Pages publishes it, for free, whenever a change
+reaches `main`. See [site/README.md](site/README.md).
 
 ## Future improvements
 

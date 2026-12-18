@@ -12,7 +12,7 @@ purchased.** Each step below is for the founder to take when ready.
 | Link preview image (1200 × 630) | [`../brand/riqb-social-card.png`](../brand/riqb-social-card.png) |
 | Screenshots, English | [`../screenshots/`](../screenshots/) |
 | Screenshots, Arabic | [`../screenshots/ar/`](../screenshots/ar/) |
-| Landing page | https://sauddd717.github.io/riqb/ (source: [`../../site/`](../../site/)) |
+| Landing page | https://riqb.pages.dev/ (source: [`../../site/`](../../site/)) |
 
 ## Launch checklist
 
@@ -22,13 +22,13 @@ Cost target: **0 SAR**. Every item is free unless marked.
       See [BRAND.md](../brand/BRAND.md#name-clearance). Do this first; everything below depends on it.
       A preliminary WIPO and domain search found no conflict and `riqb.sa` free
       ([results](../brand/BRAND.md#preliminary-search-18-december-2026)).
-- [x] **Repository**: `riqb-rebrand` merged (#1) and the repository renamed to
-      [`sauddd717/riqb`](https://github.com/sauddd717/riqb). GitHub redirects the old URL, so existing clones
-      keep working.
+- [x] **Repository**: `riqb-rebrand` merged (#1), the repository renamed to `riqb` and moved to the
+      [`riqbhq`](https://github.com/riqbhq) organisation: [`riqbhq/riqb`](https://github.com/riqbhq/riqb). GitHub
+      redirects the old URLs, so existing clones keep working.
 - [x] **Repository details**: description set to *RIQB | رِقب — Cloud infrastructure monitoring & website
       reliability · Monitor. Detect. Protect.* and topics `arabic`, `rtl`, `saudi-arabia` added (GitHub allows
       20 topics, so `psutil` made way).
-- [x] **Landing page**: published free on GitHub Pages at https://sauddd717.github.io/riqb/, redeployed automatically from
+- [x] **Landing page**: published free on Cloudflare Pages at https://riqb.pages.dev/, redeployed automatically from
       [`site/`](../../site/) ([details](../../site/README.md)).
 - [ ] **Domain** *(paid, optional)*: only after name clearance. `.sa` domains are registered through SaudiNIC.
 - [ ] **LinkedIn company page**: name *RIQB | رِقب*, tagline *Monitor. Detect. Protect.*, industry *IT Services
