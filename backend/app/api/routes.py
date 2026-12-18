@@ -137,8 +137,12 @@ def list_services(
     status_code=status.HTTP_201_CREATED,
     tags=["Services"],
 )
-def create_service(platform: Platform, definition: ServiceDefinition) -> ServiceState:
+async def create_service(platform: Platform, definition: ServiceDefinition) -> ServiceState:
     """Register a new HTTP endpoint to monitor (kept in memory until restart)."""
+    # Async on purpose: adding a service starts its check loop with
+    # asyncio.create_task, which needs the running event loop. A sync handler
+    # runs in a worker thread, where that fails with a 500 and leaves the
+    # service registered but never checked.
     if platform.services.get(definition.id) is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, f"Service '{definition.id}' already exists")
     return platform.services.add(definition)

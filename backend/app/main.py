@@ -18,6 +18,7 @@ from app import __version__
 from app.api import demo, routes
 from app.config import Settings, get_settings
 from app.core import RiqbPlatform
+from app.security import AllowedHostsMiddleware, SameOriginWritesMiddleware
 
 DESCRIPTION = """
 RIQB collects real host metrics with **psutil**, runs HTTP health checks
@@ -32,6 +33,9 @@ def create_app(settings: Settings | None = None, platform: RiqbPlatform | None =
         level=settings.log_level.upper(),
         format="%(asctime)s %(levelname)-8s %(name)s: %(message)s",
     )
+    # httpx logs every health-check request at INFO, full URL included (query
+    # strings can carry tokens). Keep routine probes out of the logs.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     riqb = platform or RiqbPlatform(settings)
 
     @asynccontextmanager
@@ -61,12 +65,16 @@ def create_app(settings: Settings | None = None, platform: RiqbPlatform | None =
         ],
     )
     app.state.riqb = riqb
+    # Starlette runs the last middleware added first: host check, then CORS,
+    # then the cross-site write guard (see app/security.py).
+    app.add_middleware(SameOriginWritesMiddleware, allowed_origins=settings.cors_origin_list)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
         allow_methods=["GET", "POST", "PUT", "DELETE"],
         allow_headers=["Content-Type"],
     )
+    app.add_middleware(AllowedHostsMiddleware, allowed_hosts=settings.allowed_host_list)
     app.include_router(routes.router)
     app.include_router(routes.metrics_router)
     app.include_router(demo.router)

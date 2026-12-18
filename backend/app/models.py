@@ -102,6 +102,15 @@ class ServiceDefinition(BaseModel):
     description: str = ""
     demo: bool = False
 
+    @field_validator("url")
+    @classmethod
+    def _deny_credentials(cls, url: HttpUrl) -> HttpUrl:
+        # Credentials in a URL would be returned by the API, shown in the UI
+        # and written to logs. Monitor an endpoint that needs no secret instead.
+        if url.username is not None or url.password is not None:
+            raise ValueError("Service URLs cannot contain credentials")
+        return url
+
     @field_validator("expected_status")
     @classmethod
     def _valid_status_codes(cls, codes: list[int]) -> list[int]:
@@ -228,6 +237,7 @@ class RuntimeSettings(BaseModel):
 
 
 class HealthState(StrEnum):
+    PENDING = "pending"  # nothing wrong, but some services have not been checked yet
     HEALTHY = "healthy"
     DEGRADED = "degraded"
     CRITICAL = "critical"
