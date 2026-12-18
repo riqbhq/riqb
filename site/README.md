@@ -25,5 +25,23 @@ project's *Custom domains* in Cloudflare and update those four URLs.
 
 ## Updating the screenshots
 
-`assets/dashboard-en.webp` and `assets/dashboard-ar.webp` are the top 1440 × 1100 pixels of
-`docs/screenshots/overview.png` and `docs/screenshots/ar/overview.png`, saved as WebP at quality 82.
+The screenshots are captured at 2x pixel density so they stay sharp on phones and high-resolution
+screens:
+
+| File | Page | Viewport (CSS px) |
+| --- | --- | --- |
+| `assets/dashboard-ar.webp`, `assets/dashboard-en.webp` | Overview | 1440 × 1100 |
+| `assets/dashboard-ar-mobile.webp`, `assets/dashboard-en-mobile.webp` | Overview, phone layout (shown below 600 px) | 390 × 750 |
+| `assets/services-ar.webp` | Services | 1180 × 900 |
+
+[`../scripts/capture-screenshots.mjs`](../scripts/capture-screenshots.mjs) takes all five through headless
+Chrome (the steps are at the top of the script). Convert each PNG to WebP at quality 80, for example with
+Pillow: `Image.open(png).convert("RGB").save(webp, "WEBP", quality=80, method=6)`, and keep the `width` and
+`height` attributes in `index.html` equal to the image size. Raise the `?v=` number on the image links when you replace a file, so browsers
+and Cloudflare fetch the new copy instead of a cached one.
+
+## Other files
+
+- `_headers`: security headers and caching for Cloudflare Pages.
+- `404.html`: served by Cloudflare Pages for unknown paths.
+- `robots.txt` and `sitemap.xml`: for search engines.
