@@ -12,7 +12,7 @@ dashboard speaks Arabic (right-to-left) and English.**
 
 [العربية](README.ar.md) · [Landing page](site/) · [Brand guide](docs/brand/BRAND.md) · [Launch kit](docs/launch/LAUNCH.md)
 
-[![CI](https://github.com/sauddd717/cloudpulse-monitoring-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/sauddd717/cloudpulse-monitoring-platform/actions/workflows/ci.yml)
+[![CI](https://github.com/sauddd717/riqb/actions/workflows/ci.yml/badge.svg)](https://github.com/sauddd717/riqb/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.168-009688?logo=fastapi&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
@@ -204,7 +204,7 @@ riqb/
 Requirements: Docker Engine 24+ with Compose v2.24 or newer.
 
 ```bash
-git clone https://github.com/sauddd717/cloudpulse-monitoring-platform.git riqb
+git clone https://github.com/sauddd717/riqb.git
 cd riqb
 
 # Optional: customise ports, thresholds and the Grafana admin password

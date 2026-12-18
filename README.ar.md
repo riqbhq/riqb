@@ -56,7 +56,7 @@
 </div>
 
 ```bash
-git clone https://github.com/sauddd717/cloudpulse-monitoring-platform.git riqb
+git clone https://github.com/sauddd717/riqb.git
 cd riqb
 cp .env.example .env        # اختياري: المنافذ والحدود وكلمة مرور Grafana
 docker compose up -d --build --wait
