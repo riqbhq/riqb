@@ -1,9 +1,9 @@
 apiVersion: 1
 
 providers:
-  - name: CloudPulse
+  - name: RIQB
     orgId: 1
-    folder: CloudPulse
+    folder: RIQB
     type: file
     disableDeletion: false
     allowUiUpdates: true

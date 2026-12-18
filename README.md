@@ -1,8 +1,16 @@
 <div align="center">
 
-# CloudPulse
+<img src="docs/brand/riqb-mark.svg" alt="RIQB logo" width="84">
 
-**Cloud infrastructure monitoring platform: real host metrics, HTTP service health checks, alerting and a Prometheus + Grafana + Alertmanager stack, all running locally with one command.**
+# RIQB | رِقب
+
+**Monitor. Detect. Protect.**
+
+**Cloud infrastructure monitoring and website reliability, built in Riyadh: real host metrics, HTTP service health
+checks, alerting and a Prometheus + Grafana + Alertmanager stack, all running locally with one command. The
+dashboard speaks Arabic (right-to-left) and English.**
+
+[العربية](README.ar.md) · [Landing page](site/) · [Brand guide](docs/brand/BRAND.md) · [Launch kit](docs/launch/LAUNCH.md)
 
 [![CI](https://github.com/sauddd717/cloudpulse-monitoring-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/sauddd717/cloudpulse-monitoring-platform/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
@@ -12,21 +20,23 @@
 ![Prometheus](https://img.shields.io/badge/Prometheus-3.17-E6522C?logo=prometheus&logoColor=white)
 ![Grafana](https://img.shields.io/badge/Grafana-13.4-F46800?logo=grafana&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker_Compose-ready-2496ED?logo=docker&logoColor=white)
+![Arabic RTL](https://img.shields.io/badge/UI-English_%7C_العربية-38DFC5)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-![CloudPulse overview dashboard](docs/screenshots/overview.png)
+![RIQB overview dashboard](docs/screenshots/overview.png)
 
 </div>
 
 ## Introduction
 
-CloudPulse is a self-hosted observability platform for small fleets and homelabs. It is also a portfolio
-project that shows how a monitoring product is put together end to end.
+RIQB (Arabic: رِقب, from the root ر-ق-ب, *to watch over*) is a self-hosted observability platform for small
+fleets, startups and homelabs. It was previously published as **CloudPulse**; every feature of CloudPulse is
+preserved, and the product now has its own identity and a complete Arabic interface.
 
 A **FastAPI** backend samples the host it runs on with **psutil**, probes HTTP endpoints on a schedule,
 evaluates alert rules and exposes everything twice: as a REST API for the **React** dashboard, and as
 **Prometheus** metrics. Prometheus scrapes the backend and evaluates its own long-window rules.
-**Alertmanager** routes those alerts back into CloudPulse. **Grafana** ships with a provisioned dashboard.
+**Alertmanager** routes those alerts back into RIQB. **Grafana** ships with a provisioned dashboard.
 The whole stack starts with `docker compose up -d --build`, and every number on screen is measured, not simulated.
 
 ## Features
@@ -41,7 +51,7 @@ The whole stack starts with `docker compose up -d --build`, and every number on 
 - Auto-refreshing dashboard (5 s polling, paused while the tab is hidden) with "last updated" timestamps
 - Historical CPU, memory, disk and network charts with 5 m / 15 m / 30 m / 1 h ranges and threshold lines
 - Per-core CPU load, every mounted volume, and host facts
-- Prometheus exposition endpoint at `/metrics` (`cloudpulse_*` metrics)
+- Prometheus exposition endpoint at `/metrics` (`riqb_*` metrics)
 
 **Service health monitoring**
 - Asynchronous HTTP health checks, each service on its own configurable interval and timeout
@@ -57,10 +67,17 @@ The whole stack starts with `docker compose up -d --build`, and every number on 
 - Service downtime alerts (critical) and sustained latency alerts (warning)
 - In-place escalation from warning to critical, automatic resolution, acknowledgement
 - Active and resolved alerts, full alert history, start and resolve timestamps, mean time to resolve
-- Prometheus alert rules for trends (10 m averages, 24 h disk fill prediction, p95 latency, availability SLOs), routed by Alertmanager to a CloudPulse webhook
+- Prometheus alert rules for trends (10 m averages, 24 h disk fill prediction, p95 latency, availability SLOs), routed by Alertmanager to a RIQB webhook
+
+**Arabic and English interface**
+- Complete right-to-left Arabic interface, switchable at any time from the top bar and remembered per browser
+- IBM Plex Sans Arabic and Inter, self-hosted: the dashboard makes no third-party font requests
+- Latin digits and the Gregorian calendar in both languages, so figures match logs, Grafana and Prometheus
+- Alert titles, health reasons and check errors from the API are localised in the dashboard
+- Time-series charts keep a left-to-right time axis, as Grafana does
 
 **Grafana integration**
-- Provisioned Prometheus data source and a 16-panel *CloudPulse — Infrastructure Overview* dashboard (in three sections)
+- Provisioned Prometheus data source and a 16-panel *RIQB — Infrastructure Overview* dashboard (in three sections)
 - CPU, memory, disk and network panels, a service availability timeline, response time, p95 latency, failure ratio, active alerts and scrape target health
 
 ## Screenshots
@@ -72,6 +89,8 @@ The whole stack starts with `docker compose up -d --build`, and every number on 
 | ![Services](docs/screenshots/services.png) | ![Service detail](docs/screenshots/service-detail.png) |
 | **Alert center** | **Settings** |
 | ![Alerts](docs/screenshots/alerts.png) | ![Settings](docs/screenshots/settings.png) |
+| **Overview in Arabic (right-to-left)** | **Services in Arabic** |
+| ![Overview in Arabic](docs/screenshots/ar/overview.png) | ![Services in Arabic](docs/screenshots/ar/services.png) |
 
 All screenshots are of the running application with real measurements from the development machine.
 
@@ -80,10 +99,10 @@ All screenshots are of the running application with real measurements from the d
 | Layer | Technologies |
 | --- | --- |
 | Backend | Python 3.12, FastAPI, Pydantic v2, pydantic-settings, psutil, prometheus-client, httpx (async), PyYAML, Uvicorn |
-| Frontend | React 19, TypeScript 6, Vite 8, Tailwind CSS 4, Recharts 3, Lucide icons, React Router 7 |
+| Frontend | React 19, TypeScript 6, Vite 8, Tailwind CSS 4, Recharts 3, Lucide icons, React Router 7, self-hosted Inter and IBM Plex Sans Arabic |
 | Observability | Prometheus 3.17, Alertmanager 0.35, Grafana 13.4 |
 | Infrastructure | Docker (multi-stage builds, non-root backend), Docker Compose, nginx |
-| Quality and CI | Pytest (58 tests), Ruff, ESLint 10 + typescript-eslint, `tsc`, GitHub Actions, promtool, amtool |
+| Quality and CI | Pytest (59 tests), Ruff, ESLint 10 + typescript-eslint, `tsc`, GitHub Actions, promtool, amtool |
 
 ## Architecture
 
@@ -91,7 +110,7 @@ All screenshots are of the running application with real measurements from the d
 flowchart LR
     user([Browser])
 
-    subgraph compose["Docker Compose · network: cloudpulse"]
+    subgraph compose["Docker Compose · network: riqb"]
         direction LR
         fe["<b>frontend</b><br/>nginx + React SPA<br/>:8080"]
 
@@ -140,14 +159,14 @@ center with `source: alertmanager`. A more detailed walkthrough is in [docs/arch
 ## Project structure
 
 ```text
-cloudpulse-monitoring-platform/
+riqb/
 ├── backend/                     FastAPI service
 │   ├── app/
 │   │   ├── api/                 REST routes and demo endpoints
 │   │   ├── collectors/          psutil system collector
 │   │   ├── monitoring/          service monitor and alert engine
 │   │   ├── config.py            environment-driven settings
-│   │   ├── core.py              runtime wiring (CloudPulse class)
+│   │   ├── core.py              runtime wiring (RiqbPlatform class)
 │   │   ├── models.py            Pydantic schemas
 │   │   ├── telemetry.py         Prometheus metrics
 │   │   └── main.py              application factory
@@ -159,16 +178,22 @@ cloudpulse-monitoring-platform/
 │   │   ├── components/          layout, UI primitives, charts
 │   │   ├── context/             shared live data (overview, settings)
 │   │   ├── hooks/               polling hook
+│   │   ├── i18n/                Arabic dictionary, RTL provider, API text localisation
 │   │   ├── lib/                 typed API client, formatting, status helpers
 │   │   └── pages/               Overview, Infrastructure, Services, Alerts, Settings
 │   ├── nginx.conf
 │   └── Dockerfile
 ├── infra/
 │   ├── prometheus/              prometheus.yml and alert rules
-│   ├── alertmanager/            alertmanager.yml (webhook to CloudPulse)
+│   ├── alertmanager/            alertmanager.yml (webhook to RIQB)
 │   ├── grafana/                 provisioning, dashboard JSON and its generator
-│   └── cloudpulse/              services monitored inside Docker Compose
-├── docs/                        architecture notes and screenshots
+│   └── riqb/                    services monitored inside Docker Compose
+├── docs/
+│   ├── architecture.md          how the pieces fit together
+│   ├── brand/                   logo, app icon, LinkedIn banner, social card, brand guide
+│   ├── launch/                  launch checklist and LinkedIn copy (Arabic and English)
+│   └── screenshots/             English and Arabic (ar/) screenshots
+├── site/                        static bilingual landing page (Cloudflare Pages ready)
 ├── .github/workflows/ci.yml     CI pipeline
 ├── docker-compose.yml
 └── .env.example
@@ -179,8 +204,8 @@ cloudpulse-monitoring-platform/
 Requirements: Docker Engine 24+ with Compose v2.24 or newer.
 
 ```bash
-git clone https://github.com/sauddd717/cloudpulse-monitoring-platform.git
-cd cloudpulse-monitoring-platform
+git clone https://github.com/sauddd717/cloudpulse-monitoring-platform.git riqb
+cd riqb
 
 # Optional: customise ports, thresholds and the Grafana admin password
 cp .env.example .env
@@ -191,11 +216,11 @@ docker compose ps        # wait until every service reports "healthy"
 
 | Service | URL | Notes |
 | --- | --- | --- |
-| CloudPulse dashboard | http://localhost:8080 | React UI served by nginx |
-| CloudPulse API | http://localhost:8000/api/health | Interactive docs at http://localhost:8000/docs |
+| RIQB dashboard | http://localhost:8080 | React UI served by nginx |
+| RIQB API | http://localhost:8000/api/health | Interactive docs at http://localhost:8000/docs |
 | Prometheus metrics | http://localhost:8000/metrics | Scraped by Prometheus every 5 s |
 | Prometheus | http://localhost:9090 | Targets, rules and alerts |
-| Alertmanager | http://localhost:9093 | Routes alerts to the CloudPulse webhook |
+| Alertmanager | http://localhost:9093 | Routes alerts to the RIQB webhook |
 | Grafana | http://localhost:3000 | Anonymous read-only access; admin login from `.env` (default `admin`/`admin`, change on first login) |
 
 Stop the stack with `docker compose down`. Add `-v` to also delete the Prometheus, Grafana and
@@ -229,20 +254,20 @@ npm run dev                         # http://localhost:5173, proxies /api to :80
 
 ### Configuration
 
-Every backend setting is an environment variable with the `CLOUDPULSE_` prefix. You can also put them in
+Every backend setting is an environment variable with the `RIQB_` prefix. You can also put them in
 `backend/.env`. The most useful ones:
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `CLOUDPULSE_SAMPLE_INTERVAL_SECONDS` | `5` | System metric sampling interval |
-| `CLOUDPULSE_HISTORY_SIZE` | `720` | Samples kept in memory (720 × 5 s = 1 h) |
-| `CLOUDPULSE_SERVICES_FILE` | `config/services.yaml` | YAML file of monitored services |
-| `CLOUDPULSE_CPU_WARNING_THRESHOLD` / `_CRITICAL_` | `75` / `90` | CPU alert thresholds (%) |
-| `CLOUDPULSE_MEMORY_WARNING_THRESHOLD` / `_CRITICAL_` | `80` / `92` | Memory alert thresholds (%) |
-| `CLOUDPULSE_DISK_WARNING_THRESHOLD` / `_CRITICAL_` | `85` / `95` | Disk alert thresholds (%) |
-| `CLOUDPULSE_ALERT_SUSTAIN_SAMPLES` | `3` | Consecutive breaching samples before an alert fires |
-| `CLOUDPULSE_DISK_PATH` | drive or `/` of the working directory | Volume used for the headline disk figure |
-| `CLOUDPULSE_GRAFANA_URL` / `_PROMETHEUS_URL` / `_ALERTMANAGER_URL` | `http://localhost:…` | Links shown in the UI |
+| `RIQB_SAMPLE_INTERVAL_SECONDS` | `5` | System metric sampling interval |
+| `RIQB_HISTORY_SIZE` | `720` | Samples kept in memory (720 × 5 s = 1 h) |
+| `RIQB_SERVICES_FILE` | `config/services.yaml` | YAML file of monitored services |
+| `RIQB_CPU_WARNING_THRESHOLD` / `_CRITICAL_` | `75` / `90` | CPU alert thresholds (%) |
+| `RIQB_MEMORY_WARNING_THRESHOLD` / `_CRITICAL_` | `80` / `92` | Memory alert thresholds (%) |
+| `RIQB_DISK_WARNING_THRESHOLD` / `_CRITICAL_` | `85` / `95` | Disk alert thresholds (%) |
+| `RIQB_ALERT_SUSTAIN_SAMPLES` | `3` | Consecutive breaching samples before an alert fires |
+| `RIQB_DISK_PATH` | drive or `/` of the working directory | Volume used for the headline disk figure |
+| `RIQB_GRAFANA_URL` / `_PROMETHEUS_URL` / `_ALERTMANAGER_URL` | `http://localhost:…` | Links shown in the UI |
 
 A service definition looks like this:
 
@@ -309,23 +334,23 @@ curl -s http://localhost:8000/api/overview
 
 | Metric | Type | Labels |
 | --- | --- | --- |
-| `cloudpulse_cpu_usage_percent` | gauge | |
-| `cloudpulse_cpu_core_usage_percent` | gauge | `core` |
-| `cloudpulse_memory_usage_percent`, `_used_bytes`, `_total_bytes` | gauge | |
-| `cloudpulse_disk_usage_percent`, `_used_bytes`, `_total_bytes` | gauge | |
-| `cloudpulse_network_receive_bytes_per_second`, `_transmit_…` | gauge | |
-| `cloudpulse_system_uptime_seconds`, `cloudpulse_process_count` | gauge | |
-| `cloudpulse_service_up`, `cloudpulse_service_degraded` | gauge | `service`, `group` |
-| `cloudpulse_service_response_time_seconds` | gauge | `service`, `group` |
-| `cloudpulse_service_check_duration_seconds` | histogram | `service` |
-| `cloudpulse_service_checks_total` | counter | `service`, `result` |
-| `cloudpulse_active_alerts` | gauge | `severity` |
-| `cloudpulse_alerts_fired_total` | counter | `rule`, `severity` |
+| `riqb_cpu_usage_percent` | gauge | |
+| `riqb_cpu_core_usage_percent` | gauge | `core` |
+| `riqb_memory_usage_percent`, `_used_bytes`, `_total_bytes` | gauge | |
+| `riqb_disk_usage_percent`, `_used_bytes`, `_total_bytes` | gauge | |
+| `riqb_network_receive_bytes_per_second`, `_transmit_…` | gauge | |
+| `riqb_system_uptime_seconds`, `riqb_process_count` | gauge | |
+| `riqb_service_up`, `riqb_service_degraded` | gauge | `service`, `group` |
+| `riqb_service_response_time_seconds` | gauge | `service`, `group` |
+| `riqb_service_check_duration_seconds` | histogram | `service` |
+| `riqb_service_checks_total` | counter | `service`, `result` |
+| `riqb_active_alerts` | gauge | `severity` |
+| `riqb_alerts_fired_total` | counter | `rule`, `severity` |
 
 ## Testing
 
 ```bash
-# Backend: lint, format check, 58 tests
+# Backend: lint, format check, 59 tests
 cd backend
 ruff check . && ruff format --check .
 pytest -v
@@ -334,6 +359,7 @@ pytest -v
 cd frontend
 npm run lint
 npm run typecheck
+npm run i18n:check                  # every interface string has an Arabic translation
 npm run build
 
 # Infrastructure (Docker required)
@@ -353,7 +379,7 @@ The backend suite covers:
 - **Alert logic**: sustained breaches, spike suppression, escalation, resolution, acknowledgement, service
   downtime and latency alerts, the Alertmanager webhook
 - **Infrastructure**: every Compose service has a health check, restart policy and internal network; volumes
-  persist data; no inline secrets; and every `cloudpulse_*` metric used by a Prometheus rule or Grafana panel
+  persist data; no inline secrets; and every `riqb_*` metric used by a Prometheus rule or Grafana panel
   is actually exported by the backend
 
 ### Continuous integration
@@ -362,27 +388,64 @@ The backend suite covers:
 GitHub-hosted runners only:
 
 1. **Backend**: Ruff lint, Ruff format check, pytest
-2. **Frontend**: ESLint, TypeScript, production build
+2. **Frontend**: ESLint, TypeScript, Arabic translation coverage, production build
 3. **Infrastructure**: `docker compose config`, `promtool check config` (including rules), `amtool check-config`
 4. **Integration**: `docker compose up --build --wait`, then checks that the UI and API respond, Prometheus
-   scrapes CloudPulse and loaded its rules, Grafana provisioned the dashboard, and Alertmanager is ready
+   scrapes RIQB and loaded its rules, Grafana provisioned the dashboard, and Alertmanager is ready
+
+## Upgrading from CloudPulse
+
+The rebrand renames every identifier, so an existing CloudPulse deployment needs three changes:
+
+| What | Before | After |
+| --- | --- | --- |
+| Environment variables | `CLOUDPULSE_*` (for example `CLOUDPULSE_UI_PORT`) | `RIQB_*` (for example `RIQB_UI_PORT`) |
+| Prometheus metrics | `cloudpulse_*` | `riqb_*` |
+| Compose project, network and images | `cloudpulse`, `cloudpulse/backend:local` | `riqb`, `riqb/backend:local` |
+
+Rename the keys in your `.env`, then recreate the stack. Prometheus history stored under the old metric names
+stays in its volume but is not shown on the new Grafana dashboard (`riqb-overview`). Custom alert rules or
+dashboards that query `cloudpulse_*` must be updated to `riqb_*`.
+
+```bash
+docker compose -p cloudpulse down          # stop the old project (add -v to drop its volumes)
+sed -i 's/^CLOUDPULSE_/RIQB_/' .env
+docker compose up -d --build --wait
+```
+
+On Windows PowerShell, rename the keys with
+`(Get-Content .env) -replace '^CLOUDPULSE_','RIQB_' | Set-Content -Encoding utf8 .env`.
+
+## Landing page
+
+[`site/`](site/) is a static, dependency-free bilingual landing page (Arabic by default, English on request)
+with self-hosted fonts. It can be published at no cost on Cloudflare Pages or GitHub Pages. See
+[site/README.md](site/README.md).
 
 ## Future improvements
 
 - Persist alert history and service definitions (PostgreSQL or SQLite) and keep longer metric history
-- Multi-host monitoring with lightweight agents that push to a central CloudPulse instance
+- Multi-host monitoring with lightweight agents that push to a central RIQB instance
 - Authentication and role-based access (OIDC) for the dashboard and write endpoints
 - Notification channels: Slack, email, PagerDuty and Microsoft Teams receivers in Alertmanager
 - TCP, DNS, TLS-certificate-expiry and keyword checks alongside HTTP
 - Server-sent events or WebSockets instead of polling
 - Kubernetes deployment with a Helm chart and kube-state-metrics integration
 - Public status page per service group
+- Notification channels popular in the region (Telegram, WhatsApp Business) through Alertmanager receivers
 
 ## GitHub topics
 
 `monitoring` `observability` `devops` `cloud-engineering` `sre` `prometheus` `grafana` `alertmanager`
 `fastapi` `python` `react` `typescript` `tailwindcss` `docker` `docker-compose` `github-actions`
-`infrastructure-monitoring` `psutil`
+`infrastructure-monitoring` `psutil` `arabic` `rtl` `saudi-arabia`
+
+## Name and trademark
+
+RIQB / رِقب is a working product name that has not been cleared as a trade name or trademark. An earlier
+search reported a Saudi online store selling monitoring equipment under the similar name رُقب (RUQB); that
+report is unconfirmed. Clear the name with the Saudi Business Center and SAIP before any commercial
+registration, domain purchase or paid launch. See [docs/brand/BRAND.md](docs/brand/BRAND.md#name-clearance).
 
 ## License
 

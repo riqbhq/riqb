@@ -1,4 +1,4 @@
-// Typed client for the CloudPulse REST API. All requests use relative URLs:
+// Typed client for the RIQB REST API. All requests use relative URLs:
 // Vite proxies them in development and nginx proxies them in Docker.
 
 export type ServiceStatus = "up" | "degraded" | "down" | "pending";
@@ -195,7 +195,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       headers: { "Content-Type": "application/json", ...init?.headers },
     });
   } catch {
-    throw new ApiError(0, "Cannot reach the CloudPulse API. Is the backend running?");
+    throw new ApiError(0, "Cannot reach the RIQB API. Is the backend running?"); // localised in i18n/server-text.ts
   }
   if (!response.ok) {
     let message = `${response.status} ${response.statusText}`;

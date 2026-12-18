@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RIQB | رِقب — Monitor. Detect. Protect.</title>
+  <meta name="description" content="رِقب (RIQB) منصة مفتوحة المصدر لمراقبة البنية التحتية السحابية وموثوقية المواقع من الرياض: مقاييس حقيقية للخوادم، فحوصات صحة HTTP وتنبيهات ذكية، بالعربية والإنجليزية.">
+  <meta name="theme-color" content="#081525">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="RIQB | رِقب — Monitor. Detect. Protect.">
+  <meta property="og:description" content="Cloud infrastructure monitoring and website reliability, built in Riyadh. Arabic and English, open source, self-hosted.">
+  <meta property="og:image" content="assets/social-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    /* Self-hosted fonts (SIL Open Font License): no third-party requests. */
+    @font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 400; font-display: swap; src: url(assets/fonts/plex-arabic-400.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+    @font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 600; font-display: swap; src: url(assets/fonts/plex-arabic-600.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+    @font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 700 800; font-display: swap; src: url(assets/fonts/plex-arabic-700.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+    @font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url(assets/fonts/inter-latin.woff2) format("woff2"); }
+    :root {
+      --navy: #081525; --navy-2: #0c1c30; --navy-3: #10243c; --line: #1a3150; --line-2: #254166;
+      --ink: #e9f2fa; --ink-2: #a3b6cb; --ink-3: #7e96b3;
+      --teal: #38dfc5; --teal-2: #5beed8; --teal-ink: #062a26;
+      --radius: 18px;
+      --font: "Inter", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, -apple-system, Roboto, sans-serif;
+      --font-en: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--navy); color-scheme: dark; }
+    body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--navy); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    html[lang="en"] body { font-family: var(--font-en); line-height: 1.6; }
+    html[lang="en"] [data-l="ar"], html[lang="ar"] [data-l="en"] { display: none !important; }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    .wrap { width: min(1160px, 100% - 40px); margin-inline: auto; }
+    :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 6px; }
+
+    /* Header */
+    header { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px); background: rgb(8 21 37 / 0.78); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; align-items: center; gap: 28px; height: 68px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .06em; font-family: var(--font-en); }
+    .brand img { width: 30px; filter: drop-shadow(0 4px 14px rgb(56 223 197 / .35)); }
+    .brand .ar { color: var(--teal); font-family: var(--font); letter-spacing: 0; font-weight: 600; }
+    nav.links { display: flex; gap: 22px; color: var(--ink-2); font-size: 15px; }
+    nav.links a:hover { color: var(--ink); }
+    .spacer { flex: 1; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; padding: 11px 18px; font-weight: 600; font-size: 15px; transition: background .2s, border-color .2s, transform .2s; border: 1px solid transparent; cursor: pointer; font-family: inherit; }
+    .btn-primary { background: var(--teal); color: var(--teal-ink); }
+    .btn-primary:hover { background: var(--teal-2); transform: translateY(-1px); }
+    .btn-ghost { border-color: var(--line-2); color: var(--ink); background: var(--navy-3); }
+    .btn-ghost:hover { border-color: var(--teal); }
+    .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 10px; }
+    .lang { font-family: var(--font); }
+    html[lang="ar"] .lang { font-family: var(--font-en); }
+
+    /* Hero */
+    .hero { position: relative; overflow: hidden; padding: 84px 0 40px; text-align: center; }
+    .hero::before { content: ""; position: absolute; inset: -30% -10% auto; height: 640px; background: radial-gradient(closest-side, rgb(56 223 197 / .17), transparent 70%); pointer-events: none; }
+    .hero::after { content: ""; position: absolute; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(ellipse 70% 55% at 50% 0%, #000 20%, transparent 75%); opacity: .45; pointer-events: none; }
+    .hero > * { position: relative; z-index: 1; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border: 1px solid rgb(56 223 197 / .35); border-radius: 999px; background: rgb(56 223 197 / .08); color: var(--teal); font-size: 14px; font-weight: 600; }
+    .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 4px rgb(56 223 197 / .2); }
+    h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.15; margin: 22px auto 18px; max-width: 880px; letter-spacing: -.02em; }
+    html[lang="ar"] h1 { letter-spacing: 0; line-height: 1.3; }
+    h1 .accent { background: linear-gradient(120deg, var(--teal-2), #22bfac); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { color: var(--ink-2); font-size: clamp(17px, 2vw, 20px); max-width: 720px; margin: 0 auto 32px; }
+    .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .tagline { margin-top: 26px; font-family: var(--font-en); font-weight: 700; letter-spacing: .22em; font-size: 13px; color: var(--ink-3); text-transform: uppercase; }
+    .shot { margin: 56px auto 0; width: min(1100px, 100%); border-radius: 16px; border: 1px solid var(--line-2); background: var(--navy-2); box-shadow: 0 40px 120px -40px rgb(56 223 197 / .35), 0 30px 80px -30px #000; overflow: hidden; }
+    .shot .chrome { display: flex; gap: 7px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: #0a1828; }
+    .shot .chrome i { width: 11px; height: 11px; border-radius: 50%; background: var(--line-2); }
+
+    /* Strip */
+    .strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 34px; padding: 34px 0 10px; color: var(--ink-2); font-size: 15px; }
+    .strip span { display: inline-flex; align-items: center; gap: 8px; }
+    .strip svg { color: var(--teal); }
+
+    /* Sections */
+    section { padding: 84px 0; }
+    .kicker { color: var(--teal); font-weight: 700; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; font-family: var(--font-en); }
+    html[lang="ar"] .kicker { letter-spacing: 0; font-family: var(--font); }
+    h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.25; margin: 10px 0 14px; letter-spacing: -.01em; }
+    html[lang="ar"] h2 { letter-spacing: 0; }
+    .sub { color: var(--ink-2); font-size: 18px; max-width: 680px; margin: 0; }
+    .head { margin-bottom: 44px; }
+    .center { text-align: center; } .center .sub { margin-inline: auto; }
+
+    .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .pillar { position: relative; padding: 28px; border-radius: var(--radius); background: linear-gradient(180deg, var(--navy-3), var(--navy-2)); border: 1px solid var(--line); overflow: hidden; }
+    .pillar::before { content: ""; position: absolute; inset-inline-start: 0; top: 0; width: 100%; height: 2px; background: linear-gradient(90deg, var(--teal), transparent); }
+    html[dir="rtl"] .pillar::before { background: linear-gradient(270deg, var(--teal), transparent); }
+    .pillar .n { font-family: var(--font-en); color: var(--teal); font-weight: 700; font-size: 13px; letter-spacing: .14em; }
+    html[dir="rtl"] .pillar .n { text-align: right; }
+    .pillar h3 { margin: 8px 0 8px; font-size: 24px; }
+    .pillar p { margin: 0; color: var(--ink-2); }
+
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card { padding: 26px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--navy-2); transition: border-color .2s, transform .2s; }
+    .card:hover { border-color: var(--line-2); transform: translateY(-2px); }
+    .ico { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: rgb(56 223 197 / .1); border: 1px solid rgb(56 223 197 / .25); color: var(--teal); margin-bottom: 16px; }
+    .card h3 { margin: 0 0 6px; font-size: 18px; }
+    .card p { margin: 0; color: var(--ink-2); font-size: 15px; }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: s; }
+    .step { padding: 26px; border-radius: var(--radius); border: 1px dashed var(--line-2); }
+    .step::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--teal); color: var(--teal-ink); font-weight: 800; font-family: var(--font-en); margin-bottom: 14px; }
+    .step h3 { margin: 0 0 6px; font-size: 18px; }
+    .step p { margin: 0; color: var(--ink-2); font-size: 15px; }
+    pre { direction: ltr; text-align: left; margin: 26px 0 0; padding: 18px 20px; border-radius: 14px; background: #050f1b; border: 1px solid var(--line); color: #cfe9e4; font: 14px/1.7 ui-monospace, "Cascadia Code", Consolas, monospace; overflow-x: auto; }
+    pre .c { color: var(--ink-3); }
+
+    .stack { display: flex; flex-wrap: wrap; gap: 10px; }
+    .chip { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--navy-3); color: var(--ink-2); font-size: 14px; font-family: var(--font-en); }
+
+    .split { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+    .shot-sm { border-radius: 14px; border: 1px solid var(--line-2); overflow: hidden; box-shadow: 0 30px 80px -30px #000; }
+    ul.ticks { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 12px; }
+    ul.ticks li { display: flex; gap: 10px; color: var(--ink-2); }
+    ul.ticks svg { flex: none; color: var(--teal); margin-top: 4px; }
+
+    .band { margin: 0 auto; padding: 56px 32px; border-radius: 24px; text-align: center; background: radial-gradient(120% 140% at 50% 0%, rgb(56 223 197 / .2), transparent 60%), var(--navy-2); border: 1px solid rgb(56 223 197 / .3); }
+    .band h2 { margin-top: 0; }
+    .band .sub { margin: 0 auto 28px; }
+
+    footer { border-top: 1px solid var(--line); padding: 34px 0 44px; color: var(--ink-3); font-size: 14px; }
+    footer .row { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; justify-content: space-between; }
+    footer a:hover { color: var(--ink); }
+
+    @media (max-width: 900px) {
+      nav.links { display: none; }
+      .pillars, .grid, .steps, .split { grid-template-columns: 1fr; }
+      section { padding: 64px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+  </style>
+  <script>
+    // Arabic first; English for visitors who chose it or whose browser asks for it.
+    (function () {
+      var q = new URLSearchParams(location.search).get("lang"), l;
+      try { l = q === "ar" || q === "en" ? q : localStorage.getItem("riqb.lang"); } catch (e) {}
+      if (!l) l = /^ar\b/i.test(navigator.language || "") ? "ar" : (navigator.language ? "en" : "ar");
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
+    })();
+  </script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></g></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></g></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></g></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></g></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></g></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.4 8.3-8 9.5C7.4 20.3 4 17 4 12V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#top" aria-label="RIQB"><img src="assets/riqb-mark.svg" alt="" width="30" height="32"> RIQB <span class="ar" lang="ar">رِقب</span></a>
+      <nav class="links" aria-label="Main">
+        <a href="#features"><span data-l="ar">المزايا</span><span data-l="en">Features</span></a>
+        <a href="#how"><span data-l="ar">كيف يعمل</span><span data-l="en">How it works</span></a>
+        <a href="#arabic"><span data-l="ar">بالعربية</span><span data-l="en">Arabic-first</span></a>
+        <a href="#stack"><span data-l="ar">التقنيات</span><span data-l="en">Stack</span></a>
+      </nav>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost btn-sm lang" type="button" id="lang-toggle"><span data-l="ar">English</span><span data-l="en">العربية</span></button>
+      <a class="btn btn-primary btn-sm" href="#start"><span data-l="ar">ابدأ مجاناً</span><span data-l="en">Get started</span></a>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div class="wrap">
+        <span class="eyebrow"><span class="dot"></span><span data-l="ar">مفتوح المصدر · من الرياض</span><span data-l="en">Open source · Built in Riyadh</span></span>
+        <h1>
+          <span data-l="ar">اعرف بالعطل <span class="accent">قبل أن يعرف عملاؤك</span></span>
+          <span data-l="en">Know about the outage <span class="accent">before your customers do</span></span>
+        </h1>
+        <p class="lead">
+          <span data-l="ar">رِقب يراقب خوادمك ومواقعك على مدار الساعة: مقاييس حقيقية للمعالج والذاكرة والقرص، وفحوصات صحة HTTP، وتنبيهات ذكية لا تزعجك بالارتفاعات العابرة، في لوحة تحكم واحدة بالعربية والإنجليزية.</span>
+          <span data-l="en">RIQB watches your servers and websites around the clock: real CPU, memory and disk metrics, HTTP health checks and smart alerts that ignore passing spikes, in one dashboard in Arabic and English.</span>
+        </p>
+        <div class="cta">
+          <a class="btn btn-primary" href="#start"><span data-l="ar">شغّله خلال دقيقة</span><span data-l="en">Run it in a minute</span></a>
+          <a class="btn btn-ghost" href="https://github.com/sauddd717/cloudpulse-monitoring-platform" rel="noopener"><span data-l="ar">الشيفرة على GitHub</span><span data-l="en">Source on GitHub</span></a>
+        </div>
+        <p class="tagline" dir="ltr">Monitor. Detect. Protect.</p>
+        <div class="shot">
+          <div class="chrome" aria-hidden="true"><i></i><i></i><i></i></div>
+          <img data-l="ar" src="assets/dashboard-ar.webp" width="1440" height="1100" alt="لوحة تحكم رِقب بالعربية: الحالة العامة واستخدام المعالج والذاكرة والقرص وصحة الخدمات" loading="eager">
+          <img data-l="en" src="assets/dashboard-en.webp" width="1440" height="1100" alt="RIQB dashboard: overall health, CPU, memory and disk utilisation and service health" loading="eager">
+        </div>
+        <div class="strip">
+          <span><svg width="18" height="18"><use href="#i-check"/></svg><span data-l="ar">مجاني ومفتوح المصدر (MIT)</span><span data-l="en">Free and open source (MIT)</span></span>
+          <span><svg width="18" height="18"><use href="#i-check"/></svg><span data-l="ar">استضافة ذاتية: بياناتك على خوادمك</span><span data-l="en">Self-hosted: your data stays on your servers</span></span>
+          <span><svg width="18" height="18"><use href="#i-check"/></svg><span data-l="ar">واجهة عربية كاملة من اليمين لليسار</span><span data-l="en">Full right-to-left Arabic interface</span></span>
+          <span><svg width="18" height="18"><use href="#i-check"/></svg><span data-l="ar">متكامل مع Prometheus وGrafana</span><span data-l="en">Native Prometheus and Grafana</span></span>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <div class="wrap">
+        <div class="pillars">
+          <article class="pillar">
+            <div class="n" dir="ltr">01 · MONITOR</div>
+            <h3><span data-l="ar">راقب</span><span data-l="en">Monitor</span></h3>
+            <p><span data-l="ar">قياسات حقيقية كل 5 ثوانٍ للمعالج والذاكرة والقرص والشبكة، وفحوصات HTTP لكل خدمة بفاصلها ومهلتها.</span><span data-l="en">Real measurements every 5 seconds for CPU, memory, disk and network, and HTTP checks for every service on its own interval and timeout.</span></p>
+          </article>
+          <article class="pillar">
+            <div class="n" dir="ltr">02 · DETECT</div>
+            <h3><span data-l="ar">اكتشف</span><span data-l="en">Detect</span></h3>
+            <p><span data-l="ar">يكتشف التوقف والبطء وتجاوز الحدود، ويتجاهل الارتفاعات القصيرة حتى لا تتحول التنبيهات إلى ضجيج.</span><span data-l="en">Spots downtime, slow responses and threshold breaches, and ignores short spikes so alerts never turn into noise.</span></p>
+          </article>
+          <article class="pillar">
+            <div class="n" dir="ltr">03 · PROTECT</div>
+            <h3><span data-l="ar">احمِ</span><span data-l="en">Protect</span></h3>
+            <p><span data-l="ar">تنبيهات بمستويات تحذير وحرج، تتصاعد وتُغلق تلقائياً، مع سجل كامل ومتوسط زمن الحل.</span><span data-l="en">Warning and critical alerts that escalate and resolve on their own, with a full history and mean time to resolve.</span></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="head center">
+          <div class="kicker"><span data-l="ar">المزايا</span><span data-l="en">Features</span></div>
+          <h2><span data-l="ar">كل ما تحتاجه لمراقبة موثوقة</span><span data-l="en">Everything you need for reliable monitoring</span></h2>
+          <p class="sub"><span data-l="ar">كل رقم في اللوحة مقاس فعلياً، لا شيء محاكى.</span><span data-l="en">Every number on screen is measured, nothing is simulated.</span></p>
+        </div>
+        <div class="grid">
+          <div class="card"><div class="ico"><svg width="22" height="22"><use href="#i-cpu"/></svg></div><h3><span data-l="ar">مقاييس الخادم</span><span data-l="en">Host metrics</span></h3><p><span data-l="ar">المعالج لكل نواة، الذاكرة، كل وحدات التخزين، إنتاجية الشبكة ومدة التشغيل، مع رسوم لآخر ساعة.</span><span data-l="en">Per-core CPU, memory, every volume, network throughput and uptime, with charts for the last hour.</span></p></div>
+          <div class="card"><div class="ico"><svg width="22" height="22"><use href="#i-pulse"/></svg></div><h3><span data-l="ar">صحة المواقع والخدمات</span><span data-l="en">Website and service health</span></h3><p><span data-l="ar">زمن الاستجابة، رموز الحالة المتوقعة، نسبة التوفر، وسجل آخر الفحوصات لكل خدمة.</span><span data-l="en">Response time, expected status codes, uptime percentage and a log of recent checks for each service.</span></p></div>
+          <div class="card"><div class="ico"><svg width="22" height="22"><use href="#i-bell"/></svg></div><h3><span data-l="ar">مركز التنبيهات</span><span data-l="en">Alert center</span></h3><p><span data-l="ar">تنبيهات نشطة ومحلولة، تأكيد الاطلاع، بحث وتصفية، وتنبيهات Prometheus في المكان نفسه.</span><span data-l="en">Active and resolved alerts, acknowledgement, search and filters, with Prometheus alerts in the same place.</span></p></div>
+          <div class="card"><div class="ico"><svg width="22" height="22"><use href="#i-chart"/></svg></div><h3><span data-l="ar">Grafana جاهز</span><span data-l="en">Grafana included</span></h3><p><span data-l="ar">لوحة Grafana من 16 مخططاً تُجهَّز تلقائياً، وقواعد Prometheus للاتجاهات طويلة المدى.</span><span data-l="en">A 16-panel Grafana dashboard provisioned for you, and Prometheus rules for long-window trends.</span></p></div>
+          <div class="card"><div class="ico"><svg width="22" height="22"><use href="#i-globe"/></svg></div><h3><span data-l="ar">عربي أولاً</span><span data-l="en">Arabic-first</span></h3><p><span data-l="ar">واجهة عربية كاملة من اليمين لليسار، بخط IBM Plex Sans Arabic، وتبديل فوري إلى الإنجليزية.</span><span data-l="en">A complete right-to-left Arabic interface set in IBM Plex Sans Arabic, with an instant switch to English.</span></p></div>
+          <div class="card"><div class="ico"><svg width="22" height="22"><use href="#i-box"/></svg></div><h3><span data-l="ar">أمر واحد للتشغيل</span><span data-l="en">One command to run</span></h3><p><span data-l="ar">Docker Compose يشغّل الواجهة والخادم وPrometheus وAlertmanager وGrafana مع فحوصات صحة لكل منها.</span><span data-l="en">Docker Compose starts the UI, API, Prometheus, Alertmanager and Grafana, each with its own health check.</span></p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="wrap">
+        <div class="head">
+          <div class="kicker"><span data-l="ar">كيف يعمل</span><span data-l="en">How it works</span></div>
+          <h2><span data-l="ar">من الصفر إلى المراقبة في ثلاث خطوات</span><span data-l="en">From zero to monitored in three steps</span></h2>
+        </div>
+        <div class="steps">
+          <div class="step"><h3><span data-l="ar">شغّل المنصة</span><span data-l="en">Start the stack</span></h3><p><span data-l="ar">أمر واحد على أي جهاز يعمل عليه Docker، دون أي حساب أو اشتراك.</span><span data-l="en">One command on any machine with Docker. No account, no subscription.</span></p></div>
+          <div class="step"><h3><span data-l="ar">أضف خدماتك</span><span data-l="en">Add your services</span></h3><p><span data-l="ar">من صفحة الإعدادات أو ملف services.yaml: الرابط، الفاصل، المهلة وحدّ البطء.</span><span data-l="en">From the Settings page or services.yaml: URL, interval, timeout and slow threshold.</span></p></div>
+          <div class="step"><h3><span data-l="ar">تلقَّ التنبيهات</span><span data-l="en">Get alerted</span></h3><p><span data-l="ar">اضبط حدود التحذير والحرج، ويتولى رِقب الباقي ليلاً ونهاراً.</span><span data-l="en">Set warning and critical thresholds and RIQB takes it from there, day and night.</span></p></div>
+        </div>
+        <pre id="start" aria-label="Quick start"><span class="c"># Requirements: Docker Engine 24+ with Compose v2.24+</span>
+git clone https://github.com/sauddd717/cloudpulse-monitoring-platform.git riqb
+cd riqb
+docker compose up -d --build --wait
+
+<span class="c"># Dashboard  http://localhost:8080     API docs  http://localhost:8000/docs</span>
+<span class="c"># Grafana    http://localhost:3000     Prometheus http://localhost:9090</span></pre>
+      </div>
+    </section>
+
+    <section id="arabic">
+      <div class="wrap split">
+        <div>
+          <div class="kicker"><span data-l="ar">صُمم للفرق السعودية</span><span data-l="en">Made for Saudi teams</span></div>
+          <h2><span data-l="ar">لوحة مراقبة تتحدث لغتك</span><span data-l="en">A monitoring dashboard that speaks your language</span></h2>
+          <p class="sub"><span data-l="ar">صُمم رِقب في الرياض ليقرأه المهندس العربي بارتياح، دون التضحية بالمصطلحات التقنية المألوفة.</span><span data-l="en">RIQB was designed in Riyadh to read naturally in Arabic without losing the technical vocabulary engineers already use.</span></p>
+          <ul class="ticks">
+            <li><svg width="18" height="18"><use href="#i-shield"/></svg><span data-l="ar">اتجاه كامل من اليمين لليسار، مع إبقاء الرسوم الزمنية من اليسار لليمين كما في Grafana.</span><span data-l="en">Full right-to-left layout, with time charts kept left-to-right as in Grafana.</span></li>
+            <li><svg width="18" height="18"><use href="#i-shield"/></svg><span data-l="ar">أرقام لاتينية وتقويم ميلادي لتطابق السجلات وPrometheus.</span><span data-l="en">Latin digits and the Gregorian calendar, so figures match logs and Prometheus.</span></li>
+            <li><svg width="18" height="18"><use href="#i-shield"/></svg><span data-l="ar">رسائل التنبيه والأخطاء معرّبة، والخيار محفوظ في المتصفح.</span><span data-l="en">Alert and error messages are localised, and the choice is remembered.</span></li>
+          </ul>
+        </div>
+        <div class="shot-sm">
+          <img src="assets/dashboard-ar.webp" width="1440" height="1100" alt="لوحة رِقب بالعربية" loading="lazy">
+        </div>
+      </div>
+    </section>
+
+    <section id="stack">
+      <div class="wrap">
+        <div class="head">
+          <div class="kicker"><span data-l="ar">التقنيات</span><span data-l="en">Under the hood</span></div>
+          <h2><span data-l="ar">مبني على أدوات يثق بها مهندسو الموثوقية</span><span data-l="en">Built on tools SRE teams already trust</span></h2>
+          <p class="sub"><span data-l="ar">58 اختباراً آلياً، وفحص كامل لكل تغيير على GitHub Actions.</span><span data-l="en">58 automated tests, and a full pipeline on GitHub Actions for every change.</span></p>
+        </div>
+        <div class="stack">
+          <span class="chip">Python 3.12</span><span class="chip">FastAPI</span><span class="chip">psutil</span><span class="chip">React 19</span><span class="chip">TypeScript</span><span class="chip">Tailwind CSS 4</span><span class="chip">Recharts</span><span class="chip">Prometheus</span><span class="chip">Alertmanager</span><span class="chip">Grafana</span><span class="chip">Docker Compose</span><span class="chip">nginx</span><span class="chip">GitHub Actions</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="band">
+          <h2><span data-l="ar">ابدأ المراقبة اليوم، مجاناً</span><span data-l="en">Start monitoring today, for free</span></h2>
+          <p class="sub"><span data-l="ar">مفتوح المصدر بالكامل تحت رخصة MIT. شغّله على خادمك وابقَ مطمئناً.</span><span data-l="en">Fully open source under the MIT licence. Run it on your own server and rest easy.</span></p>
+          <div class="cta">
+            <a class="btn btn-primary" href="#start"><span data-l="ar">دليل التشغيل السريع</span><span data-l="en">Quick start guide</span></a>
+            <a class="btn btn-ghost" href="https://github.com/sauddd717/cloudpulse-monitoring-platform" rel="noopener">GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap row">
+      <a class="brand" href="#top"><img src="assets/riqb-mark.svg" alt="" width="26" height="28"> RIQB <span class="ar" lang="ar">رِقب</span></a>
+      <span><span data-l="ar">الرياض، المملكة العربية السعودية</span><span data-l="en">Riyadh, Saudi Arabia</span> · <bdi dir="ltr">Monitor. Detect. Protect.</bdi></span>
+      <span>© <span id="year">2026</span> RIQB · <a href="https://github.com/sauddd717/cloudpulse-monitoring-platform/blob/main/LICENSE" rel="noopener">MIT</a></span>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    document.getElementById("lang-toggle").addEventListener("click", function () {
+      var root = document.documentElement, next = root.lang === "ar" ? "en" : "ar";
+      root.lang = next; root.dir = next === "ar" ? "rtl" : "ltr";
+      try { localStorage.setItem("riqb.lang", next); } catch (e) {}
+    });
+  </script>
+</body>
+</html>

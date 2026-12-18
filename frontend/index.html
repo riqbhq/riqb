@@ -1,14 +1,34 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" dir="ltr" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#070a11" />
-    <meta name="description" content="CloudPulse — cloud infrastructure monitoring platform" />
-    <title>CloudPulse — Infrastructure Monitoring</title>
+    <title>RIQB | رِقب — Monitor. Detect. Protect.</title>
+    <meta
+      name="description"
+      content="RIQB (رِقب) — cloud infrastructure monitoring and website reliability from Riyadh: real host metrics, HTTP health checks and alerting."
+    />
+    <meta name="application-name" content="RIQB" />
+    <meta name="theme-color" content="#081525" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <script>
+      // Apply the saved language before the first paint so an Arabic reader
+      // never sees the layout flip from left-to-right to right-to-left.
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search).get("lang");
+          var l = q === "ar" || q === "en" ? q : localStorage.getItem("riqb.lang");
+          if (!l) l = (navigator.language || "").toLowerCase().indexOf("ar") === 0 ? "ar" : "en";
+          document.documentElement.lang = l;
+          document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
+    <noscript>RIQB needs JavaScript to show live monitoring data.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

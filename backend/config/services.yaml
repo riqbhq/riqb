@@ -1,4 +1,4 @@
-# Services monitored by CloudPulse.
+# Services monitored by RIQB.
 #
 # String values may reference environment variables using ${VAR} or
 # ${VAR:-default}. Entries marked `demo: true` point at the demo endpoints
@@ -13,37 +13,37 @@ defaults:
   failure_threshold: 2
 
 services:
-  - id: cloudpulse-api
-    name: CloudPulse API
-    url: ${CLOUDPULSE_SELF_URL:-http://127.0.0.1:8000}/api/health
+  - id: riqb-api
+    name: RIQB API
+    url: ${RIQB_SELF_URL:-http://127.0.0.1:8000}/api/health
     group: platform
     interval_seconds: 15
-    description: The CloudPulse backend health endpoint.
+    description: The RIQB backend health endpoint.
 
   - id: demo-catalog
     name: Catalog Service
-    url: ${CLOUDPULSE_SELF_URL:-http://127.0.0.1:8000}/demo/catalog/health
+    url: ${RIQB_SELF_URL:-http://127.0.0.1:8000}/demo/catalog/health
     group: demo-shop
     demo: true
     description: "Demo endpoint: always healthy and fast."
 
   - id: demo-checkout
     name: Checkout Service
-    url: ${CLOUDPULSE_SELF_URL:-http://127.0.0.1:8000}/demo/checkout/health
+    url: ${RIQB_SELF_URL:-http://127.0.0.1:8000}/demo/checkout/health
     group: demo-shop
     demo: true
     description: "Demo endpoint: variable latency, occasionally slower than 600 ms."
 
   - id: demo-search
     name: Search Service
-    url: ${CLOUDPULSE_SELF_URL:-http://127.0.0.1:8000}/demo/search/health
+    url: ${RIQB_SELF_URL:-http://127.0.0.1:8000}/demo/search/health
     group: demo-shop
     demo: true
     description: "Demo endpoint: scheduled outage for 60 s every 6 minutes."
 
   - id: demo-recommendations
     name: Recommendations Service
-    url: ${CLOUDPULSE_SELF_URL:-http://127.0.0.1:8000}/demo/recommendations/health
+    url: ${RIQB_SELF_URL:-http://127.0.0.1:8000}/demo/recommendations/health
     group: demo-shop
     demo: true
     failure_threshold: 3

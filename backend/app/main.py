@@ -17,33 +17,33 @@ from fastapi.middleware.cors import CORSMiddleware
 from app import __version__
 from app.api import demo, routes
 from app.config import Settings, get_settings
-from app.core import CloudPulse
+from app.core import RiqbPlatform
 
 DESCRIPTION = """
-CloudPulse collects real host metrics with **psutil**, runs HTTP health checks
+RIQB collects real host metrics with **psutil**, runs HTTP health checks
 against your services, evaluates alert rules and exposes everything as a REST
 API and as Prometheus metrics at `/metrics`.
 """
 
 
-def create_app(settings: Settings | None = None, platform: CloudPulse | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, platform: RiqbPlatform | None = None) -> FastAPI:
     settings = settings or get_settings()
     logging.basicConfig(
         level=settings.log_level.upper(),
         format="%(asctime)s %(levelname)-8s %(name)s: %(message)s",
     )
-    cloudpulse = platform or CloudPulse(settings)
+    riqb = platform or RiqbPlatform(settings)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        await cloudpulse.start(run_service_monitor=settings.enable_service_monitor)
+        await riqb.start(run_service_monitor=settings.enable_service_monitor)
         try:
             yield
         finally:
-            await cloudpulse.stop()
+            await riqb.stop()
 
     app = FastAPI(
-        title="CloudPulse API",
+        title="RIQB API",
         version=__version__,
         description=DESCRIPTION,
         lifespan=lifespan,
@@ -60,7 +60,7 @@ def create_app(settings: Settings | None = None, platform: CloudPulse | None = N
             },
         ],
     )
-    app.state.cloudpulse = cloudpulse
+    app.state.riqb = riqb
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,

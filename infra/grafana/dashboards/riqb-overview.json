@@ -1,9 +1,9 @@
 {
-  "uid": "cloudpulse-overview",
-  "title": "CloudPulse \u2014 Infrastructure Overview",
-  "description": "Host metrics, service health and alerts exported by the CloudPulse backend.",
+  "uid": "riqb-overview",
+  "title": "RIQB \u2014 Infrastructure Overview",
+  "description": "Host metrics, service health and alerts exported by the RIQB backend.",
   "tags": [
-    "cloudpulse",
+    "riqb",
     "infrastructure",
     "monitoring"
   ],
@@ -80,7 +80,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "cloudpulse_cpu_usage_percent",
+          "expr": "riqb_cpu_usage_percent",
           "legendFormat": "",
           "refId": "A",
           "instant": true,
@@ -145,7 +145,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "cloudpulse_memory_usage_percent",
+          "expr": "riqb_memory_usage_percent",
           "legendFormat": "",
           "refId": "A",
           "instant": true,
@@ -210,7 +210,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "cloudpulse_disk_usage_percent",
+          "expr": "riqb_disk_usage_percent",
           "legendFormat": "",
           "refId": "A",
           "instant": true,
@@ -276,7 +276,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "cloudpulse_system_uptime_seconds",
+          "expr": "riqb_system_uptime_seconds",
           "legendFormat": "",
           "refId": "A",
           "instant": true,
@@ -337,7 +337,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(cloudpulse_service_up) - sum(cloudpulse_service_degraded)",
+          "expr": "sum(riqb_service_up) - sum(riqb_service_degraded)",
           "legendFormat": "",
           "refId": "A",
           "instant": true,
@@ -381,7 +381,7 @@
       "type": "stat",
       "id": 7,
       "title": "Active alerts",
-      "description": "Alerts currently firing in the CloudPulse alert engine",
+      "description": "Alerts currently firing in the RIQB alert engine",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -398,7 +398,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(cloudpulse_active_alerts)",
+          "expr": "sum(riqb_active_alerts)",
           "legendFormat": "",
           "refId": "A",
           "instant": true,
@@ -463,7 +463,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "cloudpulse_cpu_usage_percent",
+          "expr": "riqb_cpu_usage_percent",
           "legendFormat": "CPU",
           "refId": "A"
         },
@@ -472,7 +472,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "cloudpulse_memory_usage_percent",
+          "expr": "riqb_memory_usage_percent",
           "legendFormat": "Memory",
           "refId": "B"
         }
@@ -577,7 +577,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "cloudpulse_network_receive_bytes_per_second",
+          "expr": "riqb_network_receive_bytes_per_second",
           "legendFormat": "Received",
           "refId": "A"
         },
@@ -586,7 +586,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "cloudpulse_network_transmit_bytes_per_second",
+          "expr": "riqb_network_transmit_bytes_per_second",
           "legendFormat": "Transmitted",
           "refId": "B"
         }
@@ -674,7 +674,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "cloudpulse_cpu_core_usage_percent",
+          "expr": "riqb_cpu_core_usage_percent",
           "legendFormat": "core {{core}}",
           "refId": "A"
         }
@@ -732,7 +732,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "cloudpulse_disk_usage_percent",
+          "expr": "riqb_disk_usage_percent",
           "legendFormat": "Disk",
           "refId": "A"
         }
@@ -839,7 +839,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (service) (cloudpulse_service_up)",
+          "expr": "max by (service) (riqb_service_up)",
           "legendFormat": "{{service}}",
           "refId": "A"
         }
@@ -922,7 +922,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (service) (cloudpulse_service_response_time_seconds)",
+          "expr": "max by (service) (riqb_service_response_time_seconds)",
           "legendFormat": "{{service}}",
           "refId": "A"
         }
@@ -995,7 +995,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le, service) (rate(cloudpulse_service_check_duration_seconds_bucket[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, service) (rate(riqb_service_check_duration_seconds_bucket[5m])))",
           "legendFormat": "{{service}}",
           "refId": "A"
         }
@@ -1052,7 +1052,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (service) (rate(cloudpulse_service_checks_total{result=\"failure\"}[10m])) / sum by (service) (rate(cloudpulse_service_checks_total[10m]))",
+          "expr": "sum by (service) (rate(riqb_service_checks_total{result=\"failure\"}[10m])) / sum by (service) (rate(riqb_service_checks_total[10m]))",
           "legendFormat": "{{service}}",
           "refId": "A"
         }
@@ -1110,7 +1110,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (severity) (cloudpulse_active_alerts)",
+          "expr": "sum by (severity) (riqb_active_alerts)",
           "legendFormat": "{{severity}}",
           "refId": "A"
         }

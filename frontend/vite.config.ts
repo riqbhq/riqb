@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 
 // In development the Vite server proxies API calls to the FastAPI backend, so
 // the frontend always talks to relative URLs (same as behind nginx in Docker).
-const backend = process.env.CLOUDPULSE_API_URL ?? "http://127.0.0.1:8000";
+const backend = process.env.RIQB_API_URL ?? "http://127.0.0.1:8000";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],

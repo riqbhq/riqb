@@ -1,7 +1,7 @@
 [project]
-name = "cloudpulse-backend"
+name = "riqb-backend"
 version = "1.0.0"
-description = "CloudPulse infrastructure monitoring API"
+description = "RIQB infrastructure monitoring API"
 requires-python = ">=3.12"
 
 [tool.pytest.ini_options]

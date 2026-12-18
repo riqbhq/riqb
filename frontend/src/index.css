@@ -1,22 +1,32 @@
 @import "tailwindcss";
 
-/* CloudPulse design tokens. Chart series and status colours were validated for
-   colour-vision deficiency separation and contrast against the card surface. */
+/* RIQB design tokens.
+   Brand: Deep Navy #081525 and Turquoise #38DFC5.
+   Chart series and status colours were validated for colour-vision deficiency
+   separation and contrast against the card surface; the brand turquoise is
+   reserved for chrome (navigation, focus, primary actions) and never used as a
+   data series, so it cannot be confused with the teal disk series. */
 @theme {
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter Variable", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
 
-  --color-canvas: #070a11;
-  --color-surface: #0f1520;
-  --color-surface-2: #141b28;
-  --color-surface-3: #1a2232;
-  --color-line: #1f2837;
-  --color-line-strong: #2b3547;
-  --color-ink: #e6edf6;
-  --color-ink-2: #9aa6b8;
-  --color-ink-3: #6b778a;
+  --color-canvas: #081525;
+  --color-surface: #0c1c30;
+  --color-surface-2: #10243c;
+  --color-surface-3: #162e4b;
+  --color-line: #1a3150;
+  --color-line-strong: #254166;
+  --color-ink: #e9f2fa;
+  --color-ink-2: #a3b6cb;
+  --color-ink-3: #7e96b3;
 
-  --color-brand: #4f8cff;
+  --color-sidebar: #061120;
+  --color-overlay: #07131f;
+
+  --color-brand: #38dfc5;
+  --color-brand-strong: #5beed8;
+  --color-brand-ink: #062a26;
   --color-brand-2: #7c6cf2;
 
   --color-series-cpu: #338ced;
@@ -74,6 +84,14 @@
     @apply bg-canvas text-ink font-sans antialiased;
     min-height: 100vh;
   }
+  /* Arabic is a connected script: letter-spacing breaks the joins between
+     letters, and the slightly taller line height suits its ascenders. */
+  html[lang="ar"] body {
+    line-height: 1.6;
+  }
+  html[lang="ar"] body * {
+    letter-spacing: 0 !important;
+  }
   ::selection {
     background: color-mix(in oklab, var(--color-brand) 35%, transparent);
   }
@@ -95,7 +113,7 @@
 }
 @utility skeleton {
   @apply rounded-md;
-  background: linear-gradient(90deg, #141b28 0%, #1c2536 40%, #141b28 80%);
+  background: linear-gradient(90deg, #10243c 0%, #1a3452 40%, #10243c 80%);
   background-size: 800px 100%;
   animation: var(--animate-shimmer);
 }
@@ -103,7 +121,7 @@
   @apply inline-flex items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-brand text-white hover:bg-[#3b7bf0];
+  @apply btn bg-brand font-semibold text-brand-ink hover:bg-brand-strong;
 }
 @utility btn-ghost {
   @apply btn border border-line-strong bg-surface-2 text-ink-2 hover:bg-surface-3 hover:text-ink;
@@ -117,7 +135,6 @@
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

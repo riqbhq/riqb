@@ -1,4 +1,4 @@
-"""The CloudPulse runtime: wires collectors, monitors and the alert engine."""
+"""The RIQB runtime: wires collectors, monitors and the alert engine."""
 
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ def thresholds_from_settings(settings: Settings) -> Thresholds:
     )
 
 
-class CloudPulse:
+class RiqbPlatform:
     def __init__(
         self,
         settings: Settings,

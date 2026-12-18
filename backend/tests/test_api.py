@@ -90,24 +90,24 @@ def test_prometheus_metrics_endpoint(client):
     assert response.headers["content-type"].startswith("text/plain")
     families = {f.name: f for f in text_string_to_metric_families(response.text)}
     for name in (
-        "cloudpulse_cpu_usage_percent",
-        "cloudpulse_memory_usage_percent",
-        "cloudpulse_disk_usage_percent",
-        "cloudpulse_system_uptime_seconds",
-        "cloudpulse_services_monitored",
-        "cloudpulse_active_alerts",
+        "riqb_cpu_usage_percent",
+        "riqb_memory_usage_percent",
+        "riqb_disk_usage_percent",
+        "riqb_system_uptime_seconds",
+        "riqb_services_monitored",
+        "riqb_active_alerts",
     ):
         assert name in families, name
-    cpu = families["cloudpulse_cpu_usage_percent"].samples[0].value
+    cpu = families["riqb_cpu_usage_percent"].samples[0].value
     assert 0 <= cpu <= 100
-    assert families["cloudpulse_services_monitored"].samples[0].value == 1
+    assert families["riqb_services_monitored"].samples[0].value == 1
 
 
 def test_prometheus_metrics_reflect_api_values(client):
     current = client.get("/api/metrics/current").json()
     text = client.get("/metrics").text
     families = {f.name: f for f in text_string_to_metric_families(text)}
-    assert families["cloudpulse_memory_usage_percent"].samples[0].value == current["memory_percent"]
+    assert families["riqb_memory_usage_percent"].samples[0].value == current["memory_percent"]
 
 
 def test_settings_endpoint(client):
