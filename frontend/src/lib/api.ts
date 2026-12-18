@@ -2,7 +2,8 @@
 // Vite proxies them in development and nginx proxies them in Docker.
 
 export type ServiceStatus = "up" | "degraded" | "down" | "pending";
-export type HealthState = "healthy" | "degraded" | "critical";
+// "pending": nothing is wrong yet, but some services have not been checked.
+export type HealthState = "pending" | "healthy" | "degraded" | "critical";
 export type AlertSeverity = "info" | "warning" | "critical";
 export type AlertStatus = "active" | "resolved";
 

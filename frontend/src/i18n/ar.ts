@@ -42,6 +42,8 @@ export const AR: Record<string, string> = {
   "Live · {seconds}s ago": "مباشر · قبل {seconds} ث",
   "All systems operational": "جميع الأنظمة تعمل بكفاءة",
   "Degraded performance": "أداء متراجع",
+  "Awaiting first checks": "بانتظار أول فحص",
+  "Waiting for the first health checks": "بانتظار أول فحوصات الصحة",
   "Major incident": "حادث جسيم",
   "Major incident in progress": "حادث جسيم قيد المعالجة",
   "Page not found": "الصفحة غير موجودة",

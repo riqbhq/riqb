@@ -99,6 +99,24 @@ jobs:
           curl -fsSI http://localhost:8080/ | grep -qi '^x-content-type-options: nosniff'
           curl -fsSI http://localhost:8080/ | grep -qi '^x-frame-options: sameorigin'
           curl -fsSI http://localhost:8080/site.webmanifest | grep -qi '^content-type: application/manifest+json'
+      - name: Request guards hold on the running stack
+        run: |
+          set -euo pipefail
+          code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+          check=http://localhost:8080/api/services/riqb-api/check
+          # Another website cannot write; the dashboard's own origin can.
+          test "$(code -X POST -H 'Origin: https://evil.example' "$check")" = 403
+          test "$(code -X POST -H 'Origin: http://localhost:8080' "$check")" = 200
+          # Unknown Host headers are refused (DNS rebinding); loopback names are served.
+          test "$(code -H 'Host: evil.example' http://localhost:8000/api/health)" = 400
+          test "$(code -H 'Host: 127.0.0.1:8000' http://localhost:8000/api/health)" = 200
+          # Every published port listens on loopback only.
+          ports=$(docker compose ps --format '{{.Ports}}')
+          echo "$ports"
+          if grep -qE '0\.0\.0\.0|\[::\]' <<<"$ports"; then
+            echo "a port is published on all interfaces" >&2
+            exit 1
+          fi
       - name: Prometheus scrapes RIQB and loads rules
         run: |
           set -euo pipefail
