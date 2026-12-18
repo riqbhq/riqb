@@ -477,14 +477,15 @@ with self-hosted fonts. It can be published at no cost on Cloudflare Pages or Gi
 
 `monitoring` `observability` `devops` `cloud-engineering` `sre` `prometheus` `grafana` `alertmanager`
 `fastapi` `python` `react` `typescript` `tailwindcss` `docker` `docker-compose` `github-actions`
-`infrastructure-monitoring` `psutil` `arabic` `rtl` `saudi-arabia`
+`infrastructure-monitoring` `arabic` `rtl` `saudi-arabia`
 
 ## Name and trademark
 
 RIQB / رِقب is a working product name that has not been cleared as a trade name or trademark. An earlier
 search reported a Saudi online store selling monitoring equipment under the similar name رُقب (RUQB); that
-report is unconfirmed. Clear the name with the Saudi Business Center and SAIP before any commercial
-registration, domain purchase or paid launch. See [docs/brand/BRAND.md](docs/brand/BRAND.md#name-clearance).
+report is unconfirmed. A preliminary WIPO trademark and domain search found no conflict, but the name must still
+be cleared with the Saudi Business Center and SAIP before any commercial registration, domain purchase or paid
+launch. See [docs/brand/BRAND.md](docs/brand/BRAND.md#name-clearance).
 
 ## License
 
