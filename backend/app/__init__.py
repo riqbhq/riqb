@@ -1,3 +1,3 @@
-"""CloudPulse — cloud infrastructure monitoring platform (backend)."""
+"""RIQB — cloud infrastructure monitoring platform (backend)."""
 
 __version__ = "1.0.0"

@@ -1,9 +1,9 @@
-# Prometheus configuration for the CloudPulse stack.
+# Prometheus configuration for the RIQB stack.
 global:
   scrape_interval: 15s
   evaluation_interval: 15s
   external_labels:
-    stack: cloudpulse
+    stack: riqb
 
 rule_files:
   - /etc/prometheus/rules/*.yml
@@ -14,8 +14,8 @@ alerting:
         - targets: ["alertmanager:9093"]
 
 scrape_configs:
-  # The CloudPulse backend exposes host, service-check and alert metrics.
-  - job_name: cloudpulse
+  # The RIQB backend exposes host, service-check and alert metrics.
+  - job_name: riqb
     scrape_interval: 5s
     metrics_path: /metrics
     static_configs:

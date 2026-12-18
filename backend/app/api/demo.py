@@ -1,6 +1,6 @@
 """Demo endpoints.
 
-These endpoints exist only so a fresh CloudPulse install has something
+These endpoints exist only so a fresh RIQB install has something
 interesting to monitor. They are clearly labelled as demos in the API docs,
 in their responses and in the dashboard. Their behaviour is deterministic in
 shape, so every failure mode of the service monitor can be observed:

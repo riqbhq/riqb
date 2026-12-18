@@ -1,7 +1,7 @@
 """Application configuration loaded from environment variables.
 
 Every setting can be overridden with an environment variable prefixed with
-``CLOUDPULSE_`` (for example ``CLOUDPULSE_SAMPLE_INTERVAL_SECONDS=10``).
+``RIQB_`` (for example ``RIQB_SAMPLE_INTERVAL_SECONDS=10``).
 """
 
 from __future__ import annotations
@@ -17,13 +17,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_prefix="CLOUDPULSE_",
+        env_prefix="RIQB_",
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
     )
 
-    app_name: str = "CloudPulse"
+    app_name: str = "RIQB"
     environment: str = "development"
     log_level: str = "INFO"
 

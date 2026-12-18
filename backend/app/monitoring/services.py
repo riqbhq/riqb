@@ -107,7 +107,7 @@ class ServiceMonitor:
             self._client = httpx.AsyncClient(
                 transport=self._transport,
                 follow_redirects=True,
-                headers={"User-Agent": "CloudPulse-HealthCheck/1.0"},
+                headers={"User-Agent": "RIQB-HealthCheck/1.0"},
             )
         return self._client
 

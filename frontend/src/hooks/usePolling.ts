@@ -11,8 +11,13 @@ export interface PollingState<T> {
 /**
  * Fetches `fetcher` immediately and then every `intervalMs`, pausing while the
  * tab is hidden. Keeps the last good data visible when a refresh fails.
+ * While nothing has loaded yet, a failed request is retried after a few
+ * seconds instead of a full interval, so a slow-starting backend does not
+ * leave a slow poll (such as settings, every 60 s) empty for a minute.
  * Re-fetches from scratch whenever `key` changes.
  */
+const FIRST_LOAD_RETRY_MS = 3_000;
+
 export function usePolling<T>(
   fetcher: () => Promise<T>,
   intervalMs: number,
@@ -24,9 +29,15 @@ export function usePolling<T>(
   const [lastUpdated, setLastUpdated] = useState<number>();
   const fetcherRef = useRef(fetcher);
   const requestId = useRef(0);
+  const hasData = useRef(false);
+  const retryTimer = useRef<number | undefined>(undefined);
+
+  const intervalRef = useRef(intervalMs);
+  const runRef = useRef<() => Promise<void>>(async () => {});
 
   useEffect(() => {
     fetcherRef.current = fetcher;
+    intervalRef.current = intervalMs;
   });
 
   const run = useCallback(async () => {
@@ -34,16 +45,25 @@ export function usePolling<T>(
     try {
       const result = await fetcherRef.current();
       if (id !== requestId.current) return; // a newer request superseded this one
+      hasData.current = true;
       setData(result);
       setError(undefined);
       setLastUpdated(Date.now());
     } catch (err) {
       if (id !== requestId.current) return;
       setError(err instanceof Error ? err : new Error(String(err)));
+      if (!hasData.current) {
+        window.clearTimeout(retryTimer.current);
+        retryTimer.current = window.setTimeout(() => void runRef.current(), Math.min(intervalRef.current, FIRST_LOAD_RETRY_MS));
+      }
     } finally {
       if (id === requestId.current) setLoading(false);
     }
   }, []);
+
+  useEffect(() => {
+    runRef.current = run;
+  }, [run]);
 
   useEffect(() => {
     let timer: number | undefined;
@@ -67,6 +87,7 @@ export function usePolling<T>(
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       window.clearTimeout(first);
+      window.clearTimeout(retryTimer.current);
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisibility);
     };

@@ -247,5 +247,5 @@ def test_service_metrics_exported(client, fake_backend):
     client.post("/api/services/svc-a/check")
     client.post("/api/services/svc-a/check")
     text = client.get("/metrics").text
-    assert 'cloudpulse_service_up{group="default",service="svc-a"} 0.0' in text
-    assert 'cloudpulse_service_checks_total{result="failure",service="svc-a"} 2.0' in text
+    assert 'riqb_service_up{group="default",service="svc-a"} 0.0' in text
+    assert 'riqb_service_checks_total{result="failure",service="svc-a"} 2.0' in text

@@ -36,7 +36,7 @@ jobs:
         run: pytest -v
 
   frontend:
-    name: Frontend · lint, types & build
+    name: Frontend · lint, types, i18n & build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -53,6 +53,8 @@ jobs:
         run: npm run lint
       - name: TypeScript
         run: npm run typecheck
+      - name: Arabic translations complete
+        run: npm run i18n:check
       - name: Production build
         run: npm run build
 
@@ -74,7 +76,7 @@ jobs:
             --entrypoint amtool prom/alertmanager:v0.35.1 \
             check-config /etc/alertmanager/alertmanager.yml
       - name: Validate Grafana dashboard JSON
-        run: python3 -m json.tool infra/grafana/dashboards/cloudpulse-overview.json > /dev/null
+        run: python3 -m json.tool infra/grafana/dashboards/riqb-overview.json > /dev/null
 
   stack:
     name: Integration · full stack smoke test
@@ -90,24 +92,29 @@ jobs:
           curl -fsS http://localhost:8000/api/health
           curl -fsS http://localhost:8080/healthz
           curl -fsS http://localhost:8080/api/overview | python3 -m json.tool
-          curl -fsS http://localhost:8000/metrics | grep -q '^cloudpulse_cpu_usage_percent'
+          curl -fsS http://localhost:8000/metrics | grep -q '^riqb_cpu_usage_percent'
           curl -fsS http://localhost:8080/ | grep -q '<div id="root">'
-      - name: Prometheus scrapes CloudPulse and loads rules
+          curl -fsS http://localhost:8080/ | grep -q '<title>RIQB'
+          curl -fsS http://localhost:8080/riqb-mark.svg | grep -q '<svg'
+          curl -fsSI http://localhost:8080/ | grep -qi '^x-content-type-options: nosniff'
+          curl -fsSI http://localhost:8080/ | grep -qi '^x-frame-options: sameorigin'
+          curl -fsSI http://localhost:8080/site.webmanifest | grep -qi '^content-type: application/manifest+json'
+      - name: Prometheus scrapes RIQB and loads rules
         run: |
           set -euo pipefail
           for i in $(seq 1 30); do
             health=$(curl -fsS 'http://localhost:9090/api/v1/targets?state=active' \
-              | python3 -c "import json,sys; t=json.load(sys.stdin)['data']['activeTargets']; print(next((x['health'] for x in t if x['labels']['job']=='cloudpulse'),'none'))")
+              | python3 -c "import json,sys; t=json.load(sys.stdin)['data']['activeTargets']; print(next((x['health'] for x in t if x['labels']['job']=='riqb'),'none'))")
             [ "$health" = "up" ] && break
             sleep 2
           done
-          echo "cloudpulse target: $health"; [ "$health" = "up" ]
+          echo "riqb target: $health"; [ "$health" = "up" ]
           curl -fsS http://localhost:9090/api/v1/rules | python3 -c "import json,sys; g=json.load(sys.stdin)['data']['groups']; n=sum(len(x['rules']) for x in g); print(n,'rules'); assert n>=5"
       - name: Grafana provisioned the datasource and dashboard
         run: |
           set -euo pipefail
           curl -fsS http://localhost:3000/api/health
-          curl -fsS http://localhost:3000/api/dashboards/uid/cloudpulse-overview | python3 -c "import json,sys; d=json.load(sys.stdin)['dashboard']; print(d['title'], len(d['panels']), 'panels')"
+          curl -fsS http://localhost:3000/api/dashboards/uid/riqb-overview | python3 -c "import json,sys; d=json.load(sys.stdin)['dashboard']; print(d['title'], len(d['panels']), 'panels')"
       - name: Alertmanager is ready
         run: curl -fsS http://localhost:9093/-/ready
       - name: Show logs on failure
