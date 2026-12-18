@@ -97,5 +97,21 @@ announcement:
    (RUQB)**. This could not be confirmed. Check whether it exists and how close its registration is.
 4. Check domain and handle availability (`riqb.sa`, `riqb.io`, `riqb.dev`, LinkedIn, X, GitHub).
 
-None of these steps has been taken yet. If the name is not available, the identity in this guide (mark, colours,
-type, voice) carries over to a new name unchanged.
+Steps 1 and 2 need the owner's own Nafath login and have not been taken yet. If the name is not available, the
+identity in this guide (mark, colours, type, voice) carries over to a new name unchanged.
+
+### Preliminary search, 18 December 2026
+
+Free public checks only. Nothing was reserved, filed or bought.
+
+| Check | Result |
+| --- | --- |
+| [WIPO Global Brand Database](https://branddb.wipo.int/) (includes a Saudi national collection), word marks containing `RIQB`, `رقب` and `RUQB` | No records |
+| Same database, fuzzy match on `RIQB` | The most relevant results are distant names in unrelated classes (for example `RIB` in class 38, `BQI` in class 3) |
+| `riqb.sa`, `riqb.com.sa`, `riqb.net.sa` (SaudiNIC whois) | Not registered |
+| `riqb.io`, `riqb.net`, `riqb.ai`, `riqb.app`, `riqb.dev`, `riqb.co`, `riqb.cloud`, `getriqb.com` (RDAP) | Not registered |
+| `riqb.com` | Registered since 2007 to a third party and parked (Above.com name servers), so likely for sale at a premium |
+| GitHub | `sauddd717/riqb` in use by this project |
+
+A clean WIPO result is encouraging but not a clearance: national data can lag, and SAIP also weighs names that
+sound or mean the same. Steps 1 and 2 remain the deciding checks.

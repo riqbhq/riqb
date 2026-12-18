@@ -20,12 +20,14 @@ Cost target: **0 SAR**. Every item is free unless marked.
 
 - [ ] **Name clearance**: Saudi Business Center trade-name search and SAIP trademark search (classes 9 and 42).
       See [BRAND.md](../brand/BRAND.md#name-clearance). Do this first; everything below depends on it.
+      A preliminary WIPO and domain search found no conflict and `riqb.sa` free
+      ([results](../brand/BRAND.md#preliminary-search-18-december-2026)).
 - [x] **Repository**: `riqb-rebrand` merged (#1) and the repository renamed to
       [`sauddd717/riqb`](https://github.com/sauddd717/riqb). GitHub redirects the old URL, so existing clones
       keep working.
-- [ ] **Repository details**: set the description to *Cloud infrastructure monitoring & website reliability ·
-      Monitor. Detect. Protect.* and add the topics `arabic`, `rtl`, `saudi-arabia` (*About* ⚙ on the
-      repository page).
+- [x] **Repository details**: description set to *RIQB | رِقب — Cloud infrastructure monitoring & website
+      reliability · Monitor. Detect. Protect.* and topics `arabic`, `rtl`, `saudi-arabia` added (GitHub allows
+      20 topics, so `psutil` made way).
 - [ ] **Landing page**: publish [`site/`](../../site/) on Cloudflare Pages or GitHub Pages
       ([instructions](../../site/README.md)). Free on a `*.pages.dev` or `*.github.io` address.
 - [ ] **Domain** *(paid, optional)*: only after name clearance. `.sa` domains are registered through SaudiNIC.
