@@ -141,6 +141,10 @@ class RiqbPlatform:
             reasons.append(_count(alerts.warning, "warning alert") + " active")
         if reasons and health == HealthState.HEALTHY:
             health = HealthState.DEGRADED
+        if counts.pending:
+            reasons.append(_count(counts.pending, "service") + " awaiting first check")
+            if health == HealthState.HEALTHY:
+                health = HealthState.PENDING
         if not reasons:
             reasons.append("All systems operational")
 

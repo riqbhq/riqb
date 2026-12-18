@@ -29,6 +29,10 @@ stateDiagram-v2
     down --> degraded: check OK but slow
 ```
 
+The overall health on the overview page is the worst of the service statuses and active alerts:
+`critical` (a service down or a critical alert), then `degraded`, then `pending` when nothing is wrong but
+some services have not been checked yet, and `healthy` only once every service has answered.
+
 ## Alert lifecycle
 
 ```mermaid
@@ -82,6 +86,19 @@ Choices worth knowing:
   matches the same figure in Prometheus or a log line.
 * An inline script in `index.html` applies the saved direction before React loads, so the layout never flips
   after the first paint.
+
+## Request guards
+
+The API has no user accounts, so `app/security.py` adds two ASGI middleware in front of every route
+(see *Security model* in the README):
+
+* `AllowedHostsMiddleware` answers only to loopback names and `RIQB_ALLOWED_HOSTS`, which defeats DNS
+  rebinding. Compose adds `backend`, the name Prometheus scrapes.
+* `SameOriginWritesMiddleware` rejects `POST`/`PUT`/`DELETE` from browsers on other sites (CSRF). It compares
+  the `Origin` header with `RIQB_CORS_ORIGINS` and with the `Host` the request came in on, which is why nginx
+  forwards `$http_host` (port included) rather than `$host`.
+
+Docker Compose publishes every port on `RIQB_BIND_ADDRESS`, `127.0.0.1` by default.
 
 ## Design decisions
 

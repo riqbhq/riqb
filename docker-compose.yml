@@ -4,6 +4,11 @@
 #
 # Optional: copy .env.example to .env to change ports, thresholds or the
 # Grafana admin credentials. Every value has a working default.
+#
+# RIQB has no user accounts, so every port is published on 127.0.0.1 only.
+# To reach it from other machines, set RIQB_BIND_ADDRESS and
+# RIQB_ALLOWED_HOSTS in .env and put it behind a firewall or an
+# authenticating reverse proxy (see "Security model" in the README).
 
 name: riqb
 
@@ -31,13 +36,15 @@ services:
       RIQB_SERVICES_FILE: /config/services.yaml
       RIQB_DISK_PATH: /
       RIQB_CORS_ORIGINS: http://localhost:${RIQB_UI_PORT:-8080}
+      # Prometheus scrapes the API as "backend"; .env can add more names.
+      RIQB_ALLOWED_HOSTS: backend,${RIQB_ALLOWED_HOSTS:-}
       RIQB_GRAFANA_URL: http://localhost:${GRAFANA_PORT:-3000}
       RIQB_PROMETHEUS_URL: http://localhost:${PROMETHEUS_PORT:-9090}
       RIQB_ALERTMANAGER_URL: http://localhost:${ALERTMANAGER_PORT:-9093}
     volumes:
       - ./infra/riqb/services.docker.yaml:/config/services.yaml:ro
     ports:
-      - "${RIQB_API_PORT:-8000}:8000"
+      - "${RIQB_BIND_ADDRESS:-127.0.0.1}:${RIQB_API_PORT:-8000}:8000"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)"]
       interval: 15s
@@ -55,7 +62,7 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "${RIQB_UI_PORT:-8080}:80"
+      - "${RIQB_BIND_ADDRESS:-127.0.0.1}:${RIQB_UI_PORT:-8080}:80"
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz || exit 1"]
       interval: 15s
@@ -76,7 +83,7 @@ services:
       - ./infra/prometheus/rules:/etc/prometheus/rules:ro
       - prometheus-data:/prometheus
     ports:
-      - "${PROMETHEUS_PORT:-9090}:9090"
+      - "${RIQB_BIND_ADDRESS:-127.0.0.1}:${PROMETHEUS_PORT:-9090}:9090"
     depends_on:
       backend:
         condition: service_healthy
@@ -100,7 +107,7 @@ services:
       - ./infra/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
       - alertmanager-data:/alertmanager
     ports:
-      - "${ALERTMANAGER_PORT:-9093}:9093"
+      - "${RIQB_BIND_ADDRESS:-127.0.0.1}:${ALERTMANAGER_PORT:-9093}:9093"
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9093/-/healthy || exit 1"]
       interval: 15s
@@ -132,7 +139,7 @@ services:
       - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
       - grafana-data:/var/lib/grafana
     ports:
-      - "${GRAFANA_PORT:-3000}:3000"
+      - "${RIQB_BIND_ADDRESS:-127.0.0.1}:${GRAFANA_PORT:-3000}:3000"
     depends_on:
       prometheus:
         condition: service_healthy

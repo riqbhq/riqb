@@ -109,6 +109,21 @@ def test_compose_persists_monitoring_data():
                 assert source in declared, f"{name} uses undeclared volume {source}"
 
 
+def test_compose_publishes_ports_on_loopback_by_default():
+    # Nothing in the stack asks for a login, so no port may listen on every
+    # interface unless the operator opts in through RIQB_BIND_ADDRESS.
+    compose = load_yaml(ROOT / "docker-compose.yml")
+    for name, svc in compose["services"].items():
+        for port in svc.get("ports", []):
+            assert port.startswith("${RIQB_BIND_ADDRESS:-127.0.0.1}:"), (
+                f"{name} publishes {port} on all interfaces"
+            )
+    backend_env = compose["services"]["backend"]["environment"]
+    assert backend_env["RIQB_ALLOWED_HOSTS"].split(",")[0] == "backend", (
+        "Prometheus scrapes the API as 'backend', which must stay allowed"
+    )
+
+
 def test_compose_has_no_hardcoded_secrets():
     compose = load_yaml(ROOT / "docker-compose.yml")
     for name, svc in compose["services"].items():

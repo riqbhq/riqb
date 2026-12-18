@@ -20,6 +20,7 @@ const RULES: Rule[] = [
   [/^All systems operational$/, () => "جميع الأنظمة تعمل بكفاءة"],
   [/^(\d+) services? down$/, (n) => `خدمات متوقفة: ${n}`],
   [/^(\d+) services? degraded$/, (n) => `خدمات بأداء متراجع: ${n}`],
+  [/^(\d+) services? awaiting first check$/, (n) => `خدمات بانتظار أول فحص: ${n}`],
   [/^(\d+) critical alerts? active$/, (n) => `تنبيهات حرجة نشطة: ${n}`],
   [/^(\d+) warning alerts? active$/, (n) => `تحذيرات نشطة: ${n}`],
 
@@ -74,10 +75,19 @@ export function localizeServerText(lang: Lang, text: string): string {
 
 const API_UNREACHABLE = "Cannot reach the RIQB API. Is the backend running?";
 
+// Request guards in backend/app/security.py.
+const GUARDS: Record<string, string> = {
+  "Cross-origin write requests are not allowed":
+    "رُفض الطلب لأنه صادر من موقع آخر. أجرِ التعديلات من لوحة RIQB نفسها.",
+  "This host name is not allowed. Add it to RIQB_ALLOWED_HOSTS.":
+    "اسم المضيف هذا غير مسموح به. أضفه إلى RIQB_ALLOWED_HOSTS.",
+};
+
 /** Localises an error message shown in an error state or a form notice. */
 export function localizeApiError(lang: Lang, message: string): string {
   if (lang !== "ar") return message;
   if (message === API_UNREACHABLE) return "تعذّر الوصول إلى واجهة RIQB البرمجية. تأكد من تشغيل الخادم الخلفي.";
+  if (Object.hasOwn(GUARDS, message)) return GUARDS[message];
   const conflict = /^Service '(.+)' already exists$/.exec(message);
   if (conflict) return `الخدمة '${conflict[1]}' موجودة مسبقاً`;
   const missing = /^Service '(.+)' not found$/.exec(message);
@@ -94,4 +104,5 @@ const VALIDATION: [RegExp, string][] = [
   [/timeout_seconds must be lower than interval_seconds/g, "يجب أن تكون مهلة الفحص أقل من الفاصل بين الفحوصات"],
   [/expected_status must contain at least one code/g, "أدخل رمز حالة HTTP واحداً على الأقل"],
   [/invalid HTTP status code: (\d+)/g, "رمز حالة HTTP غير صالح: $1"],
+  [/Service URLs cannot contain credentials/g, "لا يجوز أن يحتوي رابط الخدمة على اسم مستخدم أو كلمة مرور"],
 ];

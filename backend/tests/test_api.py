@@ -77,7 +77,7 @@ def test_system_info_and_disks(client):
 
 def test_overview_shape(client):
     body = client.get("/api/overview").json()
-    assert body["health"] in {"healthy", "degraded", "critical"}
+    assert body["health"] in {"pending", "healthy", "degraded", "critical"}
     assert body["services"]["total"] == 1
     assert body["services"]["pending"] == 1
     assert body["uptime_seconds"] > 0
