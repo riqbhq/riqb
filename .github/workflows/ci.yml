@@ -77,6 +77,16 @@ jobs:
             check-config /etc/alertmanager/alertmanager.yml
       - name: Validate Grafana dashboard JSON
         run: python3 -m json.tool infra/grafana/dashboards/riqb-overview.json > /dev/null
+      - name: Landing page references only files that exist
+        run: |
+          set -euo pipefail
+          missing=0
+          refs=$( { grep -oE '(src|href)="assets/[^"#?]+' site/index.html | cut -d'"' -f2
+                    grep -oE "url\(['\"]?assets/[^)'\"]+" site/index.html | sed -E "s/^url\(['\"]?//"; } | sort -u)
+          for ref in $refs; do
+            [ -f "site/$ref" ] || { echo "missing: site/$ref"; missing=1; }
+          done
+          exit "$missing"
 
   stack:
     name: Integration · full stack smoke test
