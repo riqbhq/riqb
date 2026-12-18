@@ -14,16 +14,14 @@ Then open http://127.0.0.1:4173.
 
 ## Publishing
 
-The page is live at **https://sauddd717.github.io/riqb/**. [`../.github/workflows/pages.yml`](../.github/workflows/pages.yml) deploys this
-folder to GitHub Pages on every push to `main` that changes it (or by hand: *Actions → Landing page → Run
-workflow*). It first checks that every asset the page references exists.
+The page is live at **https://riqb.pages.dev/** on Cloudflare Pages (free plan). The Cloudflare project `riqb` is connected
+to this repository: every push to `main` publishes this folder, and pull requests get preview URLs. Its settings
+are *Framework preset: None*, an empty build command, and *Build output directory: `site`*. CI checks that every
+asset the page references exists.
 
 The canonical link, `og:url`, `og:image` and `twitter:image` hold absolute URLs on that address, because link
-previews on LinkedIn, X and WhatsApp need them. If you move to a custom domain such as `riqb.sa`, add it under
-*Settings → Pages → Custom domain* and update those four URLs.
-
-Cloudflare Pages works too, also free: *Workers & Pages → Create → Pages → Connect to Git*, leave the build
-command empty and set the output directory to `site`.
+previews on LinkedIn, X and WhatsApp need them. To move to a custom domain such as `riqb.io`, add it under the
+project's *Custom domains* in Cloudflare and update those four URLs.
 
 ## Updating the screenshots
 

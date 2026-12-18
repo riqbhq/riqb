@@ -111,7 +111,7 @@ Free public checks only. Nothing was reserved, filed or bought.
 | `riqb.sa`, `riqb.com.sa`, `riqb.net.sa` (SaudiNIC whois) | Not registered |
 | `riqb.io`, `riqb.net`, `riqb.ai`, `riqb.app`, `riqb.dev`, `riqb.co`, `riqb.cloud`, `getriqb.com` (RDAP) | Not registered |
 | `riqb.com` | Registered since 2007 to a third party and parked (Above.com name servers), so likely for sale at a premium |
-| GitHub | `sauddd717/riqb` in use by this project |
+| GitHub | User name `riqb` taken by an unrelated account since 2021; this project uses the `riqbhq` organisation |
 
 A clean WIPO result is encouraging but not a clearance: national data can lag, and SAIP also weighs names that
 sound or mean the same. Steps 1 and 2 remain the deciding checks.
