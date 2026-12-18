@@ -2,6 +2,8 @@ import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { Inbox, RefreshCw, WifiOff, type LucideProps } from "lucide-react";
 import type { AlertSeverity, ServiceStatus } from "../lib/api";
 import { SERVICE_STATUS, SEVERITY, cx } from "../lib/status";
+import { useI18n } from "../i18n/context";
+import { localizeApiError } from "../i18n/server-text";
 
 // --------------------------------------------------------------------------
 // Layout primitives
@@ -88,6 +90,7 @@ export function StatusDot({ status, pulse = false }: { status: ServiceStatus; pu
 }
 
 export function StatusBadge({ status }: { status: ServiceStatus }) {
+  const { t } = useI18n();
   const cfg = SERVICE_STATUS[status];
   const Icon = cfg.icon;
   return (
@@ -99,12 +102,13 @@ export function StatusBadge({ status }: { status: ServiceStatus }) {
       )}
     >
       <Icon className="size-3.5" aria-hidden />
-      {cfg.label}
+      {t(cfg.label)}
     </span>
   );
 }
 
 export function SeverityBadge({ severity }: { severity: AlertSeverity }) {
+  const { t } = useI18n();
   const cfg = SEVERITY[severity];
   const Icon = cfg.icon;
   return (
@@ -116,18 +120,19 @@ export function SeverityBadge({ severity }: { severity: AlertSeverity }) {
       )}
     >
       <Icon className="size-3" aria-hidden />
-      {cfg.label}
+      {t(cfg.label)}
     </span>
   );
 }
 
 export function DemoBadge() {
+  const { t } = useI18n();
   return (
     <span
-      title="Demo endpoint bundled with CloudPulse — not a real workload"
+      title={t("Demo endpoint bundled with RIQB — not a real workload")}
       className="shrink-0 rounded border border-brand-2/40 bg-brand-2/10 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wider text-[#a99ff7]"
     >
-      Demo
+      {t("Demo")}
     </span>
   );
 }
@@ -174,8 +179,9 @@ export function Skeleton({ className, style }: { className?: string; style?: CSS
 }
 
 export function LoadingBlock({ rows = 3, className }: { rows?: number; className?: string }) {
+  const { t } = useI18n();
   return (
-    <div className={cx("space-y-3 p-5", className)} role="status" aria-label="Loading">
+    <div className={cx("space-y-3 p-5", className)} role="status" aria-label={t("Loading")}>
       {Array.from({ length: rows }, (_, i) => (
         <Skeleton key={i} className={cx("h-4", i % 2 ? "w-2/3" : "w-full")} />
       ))}
@@ -192,6 +198,7 @@ export function ErrorState({
   onRetry?: () => void;
   compact?: boolean;
 }) {
+  const { t, lang } = useI18n();
   return (
     <div
       role="alert"
@@ -204,12 +211,12 @@ export function ErrorState({
         <WifiOff className="size-5" aria-hidden />
       </span>
       <div>
-        <p className="text-sm font-medium text-ink">Unable to load data</p>
-        <p className="mt-1 max-w-sm text-xs text-ink-3">{error.message}</p>
+        <p className="text-sm font-medium text-ink">{t("Unable to load data")}</p>
+        <p className="mt-1 max-w-sm text-xs text-ink-3">{localizeApiError(lang, error.message)}</p>
       </div>
       {onRetry && (
         <button type="button" className="btn-ghost mt-1" onClick={onRetry}>
-          <RefreshCw className="size-3.5" aria-hidden /> Retry
+          <RefreshCw className="size-3.5" aria-hidden /> {t("Retry")}
         </button>
       )}
     </div>

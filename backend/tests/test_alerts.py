@@ -52,6 +52,17 @@ def test_cpu_alert_requires_sustained_breach(thresholds, telemetry):
     assert alerts[0].value == 76
 
 
+def test_system_alert_text_keeps_metric_acronyms(thresholds, telemetry):
+    # The dashboard localises these messages by pattern (frontend/src/i18n/server-text.ts),
+    # so their wording is part of the API contract.
+    engine = AlertEngine(thresholds, telemetry)
+    for _ in range(thresholds.sustain_samples):
+        engine.evaluate_system(snapshot(cpu=76, memory=10, disk=10))
+    (alert,) = active(engine)
+    assert alert.title == "High CPU utilisation"
+    assert alert.message == "CPU utilisation is 76.0%, above the warning threshold of 70%"
+
+
 def test_short_spike_does_not_alert(thresholds, telemetry):
     engine = AlertEngine(thresholds, telemetry)
     engine.evaluate_system(snapshot(cpu=99))
@@ -150,7 +161,7 @@ def test_alertmanager_webhook_firing_and_resolved(thresholds, telemetry):
                 "status": "firing",
                 "fingerprint": "abc123",
                 "labels": {
-                    "alertname": "CloudPulseServiceDown",
+                    "alertname": "RIQBServiceDown",
                     "severity": "critical",
                     "service": "demo-search",
                 },

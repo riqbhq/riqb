@@ -7,6 +7,7 @@ import {
   BookOpen,
   Cpu,
   ExternalLink,
+  Languages,
   LayoutDashboard,
   Menu,
   Server,
@@ -16,6 +17,7 @@ import {
 } from "lucide-react";
 import { useLiveData } from "../../context/live-context";
 import { useNow } from "../../hooks/usePolling";
+import { useI18n } from "../../i18n/context";
 import { formatDuration } from "../../lib/format";
 import { cx } from "../../lib/status";
 import type { HealthState } from "../../lib/api";
@@ -61,20 +63,42 @@ const HEALTH: Record<HealthState, { label: string; className: string; dot: strin
 };
 
 function Logo() {
+  const { t } = useI18n();
   return (
     <div className="flex items-center gap-2.5">
-      <span className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-sky-400 to-indigo-500 shadow-lg shadow-indigo-500/20">
-        <Activity className="size-4.5 text-white" strokeWidth={2.5} aria-hidden />
-      </span>
+      <img src="/riqb-mark.svg" alt="" width={30} height={32} className="h-8 w-auto drop-shadow-[0_4px_12px_rgba(56,223,197,0.25)]" />
       <div className="leading-tight">
-        <p className="text-sm font-semibold tracking-tight text-ink">CloudPulse</p>
-        <p className="text-[11px] text-ink-3">Infrastructure Monitoring</p>
+        <p className="flex items-baseline gap-1.5 text-[15px] font-bold tracking-[0.08em] text-ink">
+          RIQB
+          <span className="font-semibold tracking-normal text-brand" lang="ar">
+            رِقب
+          </span>
+        </p>
+        <p className="text-[11px] text-ink-3">{t("Monitor. Detect. Protect.")}</p>
       </div>
     </div>
   );
 }
 
+function LanguageSwitch({ className }: { className?: string }) {
+  const { lang, setLang } = useI18n();
+  const next = lang === "ar" ? "en" : "ar";
+  return (
+    <button
+      type="button"
+      onClick={() => setLang(next)}
+      className={cx("btn-ghost px-2.5 py-1 text-xs", className)}
+      aria-label={next === "ar" ? "التبديل إلى العربية" : "Switch to English"}
+      lang={next}
+    >
+      <Languages className="size-3.5" aria-hidden />
+      {next === "ar" ? "العربية" : "English"}
+    </button>
+  );
+}
+
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+  const { t } = useI18n();
   const { overview, settings } = useLiveData();
   const activeAlerts = overview.data?.alerts.active ?? 0;
   const critical = overview.data?.alerts.critical ?? 0;
@@ -86,9 +110,9 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       <div className="flex h-16 items-center border-b border-line px-5">
         <Logo />
       </div>
-      <nav className="flex-1 space-y-1 p-3" aria-label="Main">
+      <nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label={t("Main navigation")}>
         <p className="px-3 pb-2 pt-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-3">
-          Monitoring
+          {t("Monitoring")}
         </p>
         {NAV.map(({ to, label, icon: Icon }) => (
           <NavLink
@@ -99,29 +123,25 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             className={({ isActive }) =>
               cx(
                 "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                isActive
-                  ? "bg-brand/10 text-ink"
-                  : "text-ink-2 hover:bg-surface-2 hover:text-ink",
+                isActive ? "bg-brand/10 text-ink" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
               )
             }
           >
             {({ isActive }) => (
               <>
-                {isActive && (
-                  <span className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-brand" />
-                )}
+                {isActive && <span className="absolute inset-y-1.5 start-0 w-0.5 rounded-full bg-brand" />}
                 <Icon
                   className={cx("size-4", isActive ? "text-brand" : "text-ink-3 group-hover:text-ink-2")}
                   aria-hidden
                 />
-                <span className="flex-1">{label}</span>
+                <span className="flex-1">{t(label)}</span>
                 {to === "/alerts" && activeAlerts > 0 && (
                   <span
                     className={cx(
                       "rounded-full px-1.5 py-px text-[10px] font-semibold tabular",
                       critical > 0 ? "bg-critical text-white" : "bg-warning text-[#0b0b0b]",
                     )}
-                    aria-label={`${activeAlerts} active alerts`}
+                    aria-label={t("{count} active alerts", { count: activeAlerts })}
                   >
                     {activeAlerts}
                   </span>
@@ -132,12 +152,12 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         ))}
 
         <p className="px-3 pb-2 pt-6 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-3">
-          Observability stack
+          {t("Observability stack")}
         </p>
         {[
           { href: grafana, label: "Grafana", icon: BarChart3 },
           { href: prometheus, label: "Prometheus", icon: Activity },
-          { href: "/docs", label: "API reference", icon: BookOpen },
+          { href: "/docs", label: t("API reference"), icon: BookOpen },
         ].map(({ href, label, icon: Icon }) => (
           <a
             key={label}
@@ -148,24 +168,32 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           >
             <Icon className="size-4 text-ink-3 group-hover:text-ink-2" aria-hidden />
             <span className="flex-1">{label}</span>
-            <ExternalLink className="size-3 text-ink-3 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
+            <ExternalLink
+              className="size-3 text-ink-3 opacity-0 transition-opacity group-hover:opacity-100 rtl:-scale-x-100"
+              aria-hidden
+            />
           </a>
         ))}
       </nav>
-      <div className="border-t border-line p-4">
+      <div className="space-y-3 border-t border-line p-4">
+        <LanguageSwitch className="w-full sm:hidden" />
         <div className="rounded-lg border border-line bg-surface-2 p-3">
-          <p className="text-[11px] text-ink-3">Environment</p>
+          <p className="text-[11px] text-ink-3">{t("Environment")}</p>
           <p className="mt-0.5 flex items-center justify-between text-xs font-medium text-ink">
-            <span className="capitalize">{settings.data?.environment ?? "—"}</span>
-            <span className="font-mono text-ink-3">v{settings.data?.version ?? "—"}</span>
+            <span className="capitalize">{settings.data ? t(settings.data.environment) : "—"}</span>
+            <span className="font-mono text-ink-3" dir="ltr">
+              v{settings.data?.version ?? "—"}
+            </span>
           </p>
         </div>
+        <p className="text-center text-[10px] text-ink-3">{t("Made in Riyadh, Saudi Arabia")}</p>
       </div>
     </div>
   );
 }
 
 function Topbar({ onMenu }: { onMenu: () => void }) {
+  const { t } = useI18n();
   const { pathname } = useLocation();
   const { overview } = useLiveData();
   const now = useNow(1000);
@@ -176,18 +204,15 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
 
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-canvas/80 px-4 backdrop-blur-md sm:px-6">
-      <button
-        type="button"
-        className="btn-ghost p-2 lg:hidden"
-        onClick={onMenu}
-        aria-label="Open navigation"
-      >
+      <button type="button" className="btn-ghost p-2 lg:hidden" onClick={onMenu} aria-label={t("Open navigation")}>
         <Menu className="size-4" />
       </button>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-ink">{TITLES[pathname] ?? "CloudPulse"}</p>
+        <p className="truncate text-sm font-semibold text-ink">{t(TITLES[pathname] ?? "Page not found")}</p>
         <p className="hidden text-xs text-ink-3 sm:block">
-          {overview.data ? `Host uptime ${formatDuration(overview.data.uptime_seconds)}` : "Connecting…"}
+          {overview.data
+            ? t("Host uptime {value}", { value: formatDuration(overview.data.uptime_seconds) })
+            : t("Connecting…")}
         </p>
       </div>
 
@@ -199,7 +224,7 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
           )}
         >
           <span className={cx("size-1.5 rounded-full", cfg.dot)} aria-hidden />
-          {cfg.label}
+          {t(cfg.label)}
         </span>
       )}
 
@@ -211,43 +236,52 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
         aria-live="polite"
       >
         <span className="relative inline-flex size-2">
-          {!offline && <span className="absolute inset-0 rounded-full bg-good animate-pulse-ring" />}
+          {!offline && <span className="absolute inset-0 animate-pulse-ring rounded-full bg-good" />}
           <span className={cx("relative size-2 rounded-full", offline ? "bg-critical" : "bg-good")} />
         </span>
-        {offline ? "API unreachable" : seconds == null ? "Connecting" : `Live · ${seconds}s ago`}
+        <span className="tabular">
+          {offline
+            ? t("API unreachable")
+            : seconds == null
+              ? t("Connecting")
+              : t("Live · {seconds}s ago", { seconds })}
+        </span>
       </span>
+
+      <LanguageSwitch className="hidden sm:inline-flex" />
     </header>
   );
 }
 
 export function AppLayout() {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
 
   useEffect(() => {
-    document.title = `${TITLES[pathname] ?? "CloudPulse"} · CloudPulse`;
-  }, [pathname]);
+    document.title = `${t(TITLES[pathname] ?? "Page not found")} · RIQB | رِقب`;
+  }, [pathname, t]);
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(79,140,255,0.08),transparent)]">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-[#0a0e17] lg:block">
+    <div className="min-h-screen bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(56,223,197,0.09),transparent)]">
+      <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 border-e border-line bg-sidebar lg:block">
         <Sidebar />
       </aside>
 
       {open && (
-        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label={t("Navigation")}>
           <button
             type="button"
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            aria-label="Close navigation"
+            aria-label={t("Close navigation")}
             onClick={() => setOpen(false)}
           />
-          <aside className="absolute inset-y-0 left-0 w-72 animate-fade-in border-r border-line bg-[#0a0e17]">
+          <aside className="absolute inset-y-0 start-0 w-72 animate-fade-in border-e border-line bg-sidebar">
             <button
               type="button"
-              className="absolute right-3 top-4 rounded-md p-1.5 text-ink-3 hover:text-ink"
+              className="absolute end-3 top-4 rounded-md p-1.5 text-ink-3 hover:text-ink"
               onClick={() => setOpen(false)}
-              aria-label="Close navigation"
+              aria-label={t("Close navigation")}
             >
               <X className="size-4" />
             </button>
@@ -256,7 +290,7 @@ export function AppLayout() {
         </div>
       )}
 
-      <div className="lg:pl-64">
+      <div className="lg:ps-64">
         <Topbar onMenu={() => setOpen(true)} />
         <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <Outlet />

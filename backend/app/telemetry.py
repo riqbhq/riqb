@@ -2,7 +2,7 @@
 
 Each application instance owns its own :class:`CollectorRegistry`, so tests can
 create many apps without metric name collisions. All metric names use the
-``cloudpulse_`` prefix and follow Prometheus naming conventions.
+``riqb_`` prefix and follow Prometheus naming conventions.
 """
 
 from __future__ import annotations
@@ -36,107 +36,101 @@ class Telemetry:
         self.registry.register(GC_COLLECTOR)
         r = self.registry
 
-        self.build_info = Info("cloudpulse_build", "CloudPulse build information", registry=r)
+        self.build_info = Info("riqb_build", "RIQB build information", registry=r)
         self.build_info.info({"version": __version__})
 
         # System ---------------------------------------------------------------
         self.cpu_percent = Gauge(
-            "cloudpulse_cpu_usage_percent", "Host CPU utilisation (0-100)", registry=r
+            "riqb_cpu_usage_percent", "Host CPU utilisation (0-100)", registry=r
         )
         self.cpu_core_percent = Gauge(
-            "cloudpulse_cpu_core_usage_percent",
+            "riqb_cpu_core_usage_percent",
             "Per-core CPU utilisation (0-100)",
             ["core"],
             registry=r,
         )
         self.memory_percent = Gauge(
-            "cloudpulse_memory_usage_percent", "Host memory utilisation (0-100)", registry=r
+            "riqb_memory_usage_percent", "Host memory utilisation (0-100)", registry=r
         )
         self.memory_used = Gauge(
-            "cloudpulse_memory_used_bytes", "Host memory in use, in bytes", registry=r
+            "riqb_memory_used_bytes", "Host memory in use, in bytes", registry=r
         )
         self.memory_total = Gauge(
-            "cloudpulse_memory_total_bytes", "Total host memory, in bytes", registry=r
+            "riqb_memory_total_bytes", "Total host memory, in bytes", registry=r
         )
-        self.swap_percent = Gauge(
-            "cloudpulse_swap_usage_percent", "Swap utilisation (0-100)", registry=r
-        )
+        self.swap_percent = Gauge("riqb_swap_usage_percent", "Swap utilisation (0-100)", registry=r)
         self.disk_percent = Gauge(
-            "cloudpulse_disk_usage_percent",
+            "riqb_disk_usage_percent",
             "Disk utilisation of the monitored path (0-100)",
             registry=r,
         )
         self.disk_used = Gauge(
-            "cloudpulse_disk_used_bytes", "Disk space used on the monitored path", registry=r
+            "riqb_disk_used_bytes", "Disk space used on the monitored path", registry=r
         )
         self.disk_total = Gauge(
-            "cloudpulse_disk_total_bytes", "Disk capacity of the monitored path", registry=r
+            "riqb_disk_total_bytes", "Disk capacity of the monitored path", registry=r
         )
         self.network_sent = Gauge(
-            "cloudpulse_network_transmit_bytes_per_second",
+            "riqb_network_transmit_bytes_per_second",
             "Network transmit throughput across all interfaces",
             registry=r,
         )
         self.network_recv = Gauge(
-            "cloudpulse_network_receive_bytes_per_second",
+            "riqb_network_receive_bytes_per_second",
             "Network receive throughput across all interfaces",
             registry=r,
         )
         self.load_average = Gauge(
-            "cloudpulse_load_average", "System load average", ["period"], registry=r
+            "riqb_load_average", "System load average", ["period"], registry=r
         )
-        self.process_count = Gauge(
-            "cloudpulse_process_count", "Number of running processes", registry=r
-        )
-        self.uptime = Gauge(
-            "cloudpulse_system_uptime_seconds", "Seconds since host boot", registry=r
-        )
+        self.process_count = Gauge("riqb_process_count", "Number of running processes", registry=r)
+        self.uptime = Gauge("riqb_system_uptime_seconds", "Seconds since host boot", registry=r)
         self.samples_total = Counter(
-            "cloudpulse_metric_samples", "Number of system metric samples collected", registry=r
+            "riqb_metric_samples", "Number of system metric samples collected", registry=r
         )
 
         # Services -------------------------------------------------------------
         self.service_up = Gauge(
-            "cloudpulse_service_up",
+            "riqb_service_up",
             "1 if the service answered its last health checks, 0 if it is down",
             ["service", "group"],
             registry=r,
         )
         self.service_degraded = Gauge(
-            "cloudpulse_service_degraded",
+            "riqb_service_degraded",
             "1 if the service is responding slower than its latency threshold",
             ["service", "group"],
             registry=r,
         )
         self.service_response_time = Gauge(
-            "cloudpulse_service_response_time_seconds",
+            "riqb_service_response_time_seconds",
             "Response time of the most recent health check",
             ["service", "group"],
             registry=r,
         )
         self.service_check_duration = Histogram(
-            "cloudpulse_service_check_duration_seconds",
+            "riqb_service_check_duration_seconds",
             "Distribution of health check durations",
             ["service"],
             buckets=(0.025, 0.05, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 10),
             registry=r,
         )
         self.service_checks = Counter(
-            "cloudpulse_service_checks",
+            "riqb_service_checks",
             "Health checks executed, by result",
             ["service", "result"],
             registry=r,
         )
         self.services_monitored = Gauge(
-            "cloudpulse_services_monitored", "Number of monitored services", registry=r
+            "riqb_services_monitored", "Number of monitored services", registry=r
         )
 
         # Alerts ---------------------------------------------------------------
         self.active_alerts = Gauge(
-            "cloudpulse_active_alerts", "Active alerts by severity", ["severity"], registry=r
+            "riqb_active_alerts", "Active alerts by severity", ["severity"], registry=r
         )
         self.alerts_fired = Counter(
-            "cloudpulse_alerts_fired", "Alerts raised since start", ["rule", "severity"], registry=r
+            "riqb_alerts_fired", "Alerts raised since start", ["rule", "severity"], registry=r
         )
         for severity in AlertSeverity:
             self.active_alerts.labels(severity=severity.value).set(0)

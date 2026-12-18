@@ -1,5 +1,5 @@
-# Services monitored by CloudPulse when running under Docker Compose.
-# Hostnames resolve on the internal `cloudpulse` network.
+# Services monitored by RIQB when running under Docker Compose.
+# Hostnames resolve on the internal `riqb` network.
 
 defaults:
   interval_seconds: 10
@@ -9,19 +9,19 @@ defaults:
   failure_threshold: 2
 
 services:
-  - id: cloudpulse-api
-    name: CloudPulse API
+  - id: riqb-api
+    name: RIQB API
     url: http://localhost:8000/api/health
     group: platform
     interval_seconds: 15
-    description: The CloudPulse backend health endpoint.
+    description: The RIQB backend health endpoint.
 
-  - id: cloudpulse-web
-    name: CloudPulse Web UI
+  - id: riqb-web
+    name: RIQB Web UI
     url: http://frontend/healthz
     group: platform
     interval_seconds: 15
-    description: nginx serving the CloudPulse dashboard.
+    description: nginx serving the RIQB dashboard.
 
   - id: prometheus
     name: Prometheus

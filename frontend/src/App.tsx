@@ -4,6 +4,8 @@ import { Compass } from "lucide-react";
 import { AppLayout } from "./components/layout/AppLayout";
 import { EmptyState, LoadingBlock } from "./components/ui";
 import { LiveDataProvider } from "./context/LiveDataProvider";
+import { I18nProvider } from "./i18n/I18nProvider";
+import { useI18n } from "./i18n/context";
 
 // Each page is its own chunk, so the first load only fetches what it shows.
 const OverviewPage = lazy(() => import("./pages/Overview"));
@@ -27,15 +29,16 @@ function Page({ children }: { children: ReactNode }) {
 }
 
 function NotFound() {
+  const { t } = useI18n();
   return (
     <div className="card">
       <EmptyState
         icon={Compass}
-        title="Page not found"
-        description="The page you are looking for does not exist."
+        title={t("Page not found")}
+        description={t("The page you are looking for does not exist.")}
         action={
           <Link to="/" className="btn-primary">
-            Back to overview
+            {t("Back to overview")}
           </Link>
         }
       />
@@ -45,8 +48,9 @@ function NotFound() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <LiveDataProvider>
+    <I18nProvider>
+      <BrowserRouter>
+        <LiveDataProvider>
         <Routes>
           <Route element={<AppLayout />}>
             <Route index element={<Page><OverviewPage /></Page>} />
@@ -57,7 +61,8 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
-      </LiveDataProvider>
-    </BrowserRouter>
+        </LiveDataProvider>
+      </BrowserRouter>
+    </I18nProvider>
   );
 }

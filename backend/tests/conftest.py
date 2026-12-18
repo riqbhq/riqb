@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.config import Settings
-from app.core import CloudPulse
+from app.core import RiqbPlatform
 from app.main import create_app
 from app.models import ServiceDefinition, Thresholds
 from app.monitoring.services import ServiceMonitor
@@ -106,8 +106,8 @@ def fake_backend() -> FakeBackend:
 
 
 @pytest.fixture
-def platform(settings, fake_backend) -> CloudPulse:
-    cp = CloudPulse(settings, services=[])
+def platform(settings, fake_backend) -> RiqbPlatform:
+    cp = RiqbPlatform(settings, services=[])
     cp.services = ServiceMonitor(
         [make_service()], cp.telemetry, history_size=50, transport=fake_backend.transport
     )
