@@ -1,6 +1,6 @@
-# CloudPulse architecture
+# RIQB architecture
 
-This document explains how the pieces of CloudPulse fit together and why they
+This document explains how the pieces of RIQB fit together and why they
 are built the way they are.
 
 ## Components
@@ -11,7 +11,7 @@ are built the way they are.
 | **ServiceMonitor** (`backend/app/monitoring/services.py`) | Runs one asyncio task per service. Each task issues an HTTP request with `httpx.AsyncClient`, measures latency, compares the status code with the expected codes and derives the service status. Every service keeps its own bounded check history. |
 | **AlertEngine** (`backend/app/monitoring/alerts.py`) | Turns snapshots and service states into alerts. It manages the alert lifecycle (fire, escalate, resolve, acknowledge) and ingests Alertmanager webhooks. |
 | **Telemetry** (`backend/app/telemetry.py`) | Owns a dedicated Prometheus `CollectorRegistry`. Each app instance gets its own, so tests never collide. |
-| **CloudPulse** (`backend/app/core.py`) | Wires the above together, runs the sampling loop and computes the overall health state. |
+| **RiqbPlatform** (`backend/app/core.py`) | Wires the above together, runs the sampling loop and computes the overall health state. |
 | **React dashboard** (`frontend/`) | Polls the REST API through a small `usePolling` hook, which pauses while the tab is hidden and keeps the last good data visible when a refresh fails. |
 
 ## Service status model
@@ -55,11 +55,33 @@ sequenceDiagram
 ### Why two alerting paths?
 
 * The **backend engine** reacts within seconds and needs no extra infrastructure, so alerts still work when
-  CloudPulse runs on its own, outside Docker Compose.
+  RIQB runs on its own, outside Docker Compose.
 * **Prometheus rules** cover what needs a time-series database: long-window averages, `predict_linear`
   disk-fill forecasts, histogram percentiles and availability ratios. Alertmanager adds grouping, inhibition
-  and routing. Routing back into CloudPulse keeps one alert center, and adding Slack or email receivers is
+  and routing. Routing back into RIQB keeps one alert center, and adding Slack or email receivers is
   only a configuration change.
+
+## Arabic and English interface
+
+| Piece | Where | What it does |
+| --- | --- | --- |
+| `I18nProvider` | `frontend/src/i18n/I18nProvider.tsx` | Holds the language, sets `<html lang dir>`, remembers the choice in `localStorage` (`riqb.lang`) |
+| `t()` | `frontend/src/i18n/context.ts` | gettext-style lookup: the English text is the message id, `{name}` placeholders in both languages |
+| Dictionary | `frontend/src/i18n/ar.ts` | Every Arabic string, checked in CI by `npm run i18n:check` |
+| API text | `frontend/src/i18n/server-text.ts` | Localises the formulaic English the API emits (alert titles, health reasons, check errors) |
+| Formatting | `frontend/src/lib/format.ts` | Locale-aware times, Arabic duration units, and left-to-right isolates around values such as `20.4 GB` |
+
+Choices worth knowing:
+
+* **The API stays English.** Its messages also go to logs and Alertmanager, where a single language is easier to
+  search. The dashboard localises them; anything it does not recognise is shown unchanged.
+* **Logical CSS properties** (`ps-`, `ms-`, `start-`, `border-e`, `text-start`) lay out both directions from one
+  set of classes; arrows are mirrored with `rtl:-scale-x-100`.
+* **Charts stay left to right**, with a `dir="ltr"` wrapper, as in Grafana. Time reads the same way in both languages.
+* **Latin digits and the Gregorian calendar** in Arabic (`ar-SA-u-ca-gregory-nu-latn`), so a figure on screen
+  matches the same figure in Prometheus or a log line.
+* An inline script in `index.html` applies the saved direction before React loads, so the layout never flips
+  after the first paint.
 
 ## Design decisions
 
@@ -72,5 +94,7 @@ sequenceDiagram
 * **Relative URLs everywhere.** The frontend only calls `/api/...`. Vite proxies those calls in development
   and nginx proxies them in Docker, so there is no CORS setup and no build-time API URL.
 * **Validated, colour-blind-safe palette.** Chart series colours (CPU blue, memory orange, disk teal) were
-  checked for colour-vision-deficiency separation and contrast against the dark card surface. Status colours
-  are reserved for state and always come with an icon and a label.
+  checked for colour-vision-deficiency separation and contrast against the navy card surface. Status colours
+  are reserved for state and always come with an icon and a label. The brand turquoise (`#38DFC5`) is used only
+  for chrome (navigation, focus rings, primary buttons), never as a data series. See
+  [brand/BRAND.md](brand/BRAND.md).

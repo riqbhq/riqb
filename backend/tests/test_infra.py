@@ -27,7 +27,7 @@ INFRA = ROOT / "infra"
 
 pytestmark = pytest.mark.skipif(not INFRA.exists(), reason="infra/ not available")
 
-METRIC_RE = re.compile(r"\bcloudpulse_[a-z0-9_]+")
+METRIC_RE = re.compile(r"\briqb_[a-z0-9_]+")
 
 
 def load_yaml(path: Path):
@@ -61,9 +61,7 @@ def exported_metric_names() -> set[str]:
     telemetry.alerts_fired.labels(rule="r", severity="warning").inc()
     text = generate_latest(telemetry.registry).decode()
     return {
-        line.split("{")[0].split(" ")[0]
-        for line in text.splitlines()
-        if line.startswith("cloudpulse_")
+        line.split("{")[0].split(" ")[0] for line in text.splitlines() if line.startswith("riqb_")
     }
 
 
@@ -77,7 +75,7 @@ def all_rules() -> list[dict]:
 
 def dashboard() -> dict:
     return json.loads(
-        (INFRA / "grafana" / "dashboards" / "cloudpulse-overview.json").read_text(encoding="utf-8")
+        (INFRA / "grafana" / "dashboards" / "riqb-overview.json").read_text(encoding="utf-8")
     )
 
 
@@ -93,7 +91,7 @@ def test_compose_services_are_production_ready():
     for name, svc in services.items():
         assert "healthcheck" in svc, f"{name} has no healthcheck"
         assert svc.get("restart") == "unless-stopped", f"{name} has no restart policy"
-        assert svc.get("networks") == ["cloudpulse"], f"{name} not on the internal network"
+        assert svc.get("networks") == ["riqb"], f"{name} not on the internal network"
         for dep in svc.get("depends_on", {}):
             assert dep in services, f"{name} depends on unknown service {dep}"
 
@@ -129,9 +127,9 @@ def test_env_example_covers_compose_variables():
 
 
 def test_docker_services_file_is_valid():
-    services = load_service_definitions(INFRA / "cloudpulse" / "services.docker.yaml")
+    services = load_service_definitions(INFRA / "riqb" / "services.docker.yaml")
     ids = {s.id for s in services}
-    assert {"prometheus", "grafana", "alertmanager", "cloudpulse-api"} <= ids
+    assert {"prometheus", "grafana", "alertmanager", "riqb-api"} <= ids
 
 
 # --------------------------------------------------------------------------- #
@@ -139,11 +137,11 @@ def test_docker_services_file_is_valid():
 # --------------------------------------------------------------------------- #
 
 
-def test_prometheus_scrapes_cloudpulse_and_alertmanager():
+def test_prometheus_scrapes_riqb_and_alertmanager():
     config = load_yaml(INFRA / "prometheus" / "prometheus.yml")
     jobs = {job["job_name"]: job for job in config["scrape_configs"]}
-    assert jobs["cloudpulse"]["metrics_path"] == "/metrics"
-    assert jobs["cloudpulse"]["static_configs"][0]["targets"] == ["backend:8000"]
+    assert jobs["riqb"]["metrics_path"] == "/metrics"
+    assert jobs["riqb"]["static_configs"][0]["targets"] == ["backend:8000"]
     targets = config["alerting"]["alertmanagers"][0]["static_configs"][0]["targets"]
     assert targets == ["alertmanager:9093"]
     assert config["rule_files"] == ["/etc/prometheus/rules/*.yml"]
@@ -167,7 +165,7 @@ def test_alert_rules_only_use_exported_metrics(exported_metric_names):
             assert metric in exported_metric_names, f"{rule['alert']} uses unknown {metric}"
 
 
-def test_alertmanager_routes_to_cloudpulse_webhook():
+def test_alertmanager_routes_to_riqb_webhook():
     config = load_yaml(INFRA / "alertmanager" / "alertmanager.yml")
     receivers = {r["name"]: r for r in config["receivers"]}
     assert config["route"]["receiver"] in receivers
@@ -195,7 +193,7 @@ def test_grafana_datasource_matches_dashboard():
 
 def test_grafana_dashboard_layout_and_queries(exported_metric_names):
     board = dashboard()
-    assert board["uid"] == "cloudpulse-overview"
+    assert board["uid"] == "riqb-overview"
     ids = [p["id"] for p in board["panels"]]
     assert len(ids) == len(set(ids)), "duplicate panel ids"
     types = {p["type"] for p in board["panels"]}
@@ -209,7 +207,7 @@ def test_grafana_dashboard_layout_and_queries(exported_metric_names):
 
 
 def test_grafana_dashboard_provider_points_at_mounted_path():
-    provider = load_yaml(INFRA / "grafana" / "provisioning" / "dashboards" / "cloudpulse.yml")
+    provider = load_yaml(INFRA / "grafana" / "provisioning" / "dashboards" / "riqb.yml")
     compose = load_yaml(ROOT / "docker-compose.yml")
     mounts = compose["services"]["grafana"]["volumes"]
     assert "./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro" in mounts

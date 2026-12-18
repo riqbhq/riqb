@@ -13,10 +13,14 @@ import {
   YAxis,
 } from "recharts";
 import { formatTime, formatTimeSeconds } from "../lib/format";
+import { useI18n } from "../i18n/context";
 
-// Chart chrome tuned for the dark card surface (#0f1520).
-const GRID = "#1f2837";
-const AXIS_TICK = { fill: "#8391a5", fontSize: 11 };
+// Chart chrome tuned for the navy card surface (#0c1c30). Charts always run
+// left to right, also in the Arabic interface: time axes read that way in
+// Saudi technical dashboards, and Grafana does the same.
+const GRID = "#1a3150";
+const AXIS_LINE = "#254166";
+const AXIS_TICK = { fill: "#8399b4", fontSize: 11 };
 
 export interface Series {
   key: string;
@@ -31,6 +35,23 @@ export interface Threshold {
 }
 
 export type TimePoint = { t: number } & Record<string, number | null>;
+
+const TICK_STEPS_S = [30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 21600];
+
+/**
+ * Evenly spaced ticks on round clock times (every 1, 2, 5… minutes) so the
+ * time axis never repeats a label such as "09:31 09:31".
+ */
+function timeTicks(data: TimePoint[], maxTicks = 7): number[] | undefined {
+  if (data.length < 2) return undefined;
+  const start = data[0].t;
+  const end = data[data.length - 1].t;
+  const spanS = (end - start) / 1000;
+  const step = (TICK_STEPS_S.find((s) => spanS / s <= maxTicks) ?? TICK_STEPS_S[TICK_STEPS_S.length - 1]) * 1000;
+  const ticks: number[] = [];
+  for (let t = Math.ceil(start / step) * step; t <= end; t += step) ticks.push(t);
+  return ticks.length >= 2 ? ticks : undefined;
+}
 
 interface TooltipEntry {
   dataKey?: string | number;
@@ -48,9 +69,10 @@ interface ChartTooltipProps {
 }
 
 function ChartTooltip({ active, label, payload, series, format }: ChartTooltipProps) {
+  const { t } = useI18n();
   if (!active || !payload?.length || label == null) return null;
   return (
-    <div className="min-w-40 rounded-lg border border-line-strong bg-[#0b1019]/95 px-3 py-2 shadow-xl backdrop-blur">
+    <div className="min-w-40 rounded-lg border border-line-strong bg-overlay/95 px-3 py-2 shadow-xl backdrop-blur" dir="auto">
       <p className="mb-1.5 text-[11px] font-medium text-ink-3 tabular">
         {formatTimeSeconds(Number(label))}
       </p>
@@ -62,7 +84,7 @@ function ChartTooltip({ active, label, payload, series, format }: ChartTooltipPr
             <li key={s.key} className="flex items-center justify-between gap-4 text-xs">
               <span className="flex items-center gap-2 text-ink-2">
                 <span className="h-0.5 w-3 rounded-full" style={{ background: s.color }} />
-                {s.name}
+                {t(s.name)}
               </span>
               <span className="font-medium text-ink tabular">
                 {value == null || value === "" ? "—" : format(Number(value))}
@@ -84,14 +106,15 @@ export function ChartLegend({
   latest?: Record<string, number | null | undefined>;
   format: (value: number) => string;
 }) {
+  const { t } = useI18n();
   return (
-    <ul className="flex flex-wrap items-center gap-x-5 gap-y-1.5" aria-label="Legend">
+    <ul className="flex flex-wrap items-center gap-x-5 gap-y-1.5" aria-label={t("Legend")}>
       {series.map((s) => {
         const value = latest?.[s.key];
         return (
           <li key={s.key} className="flex items-center gap-2 text-xs text-ink-2">
             <span className="h-0.5 w-4 rounded-full" style={{ background: s.color }} aria-hidden />
-            {s.name}
+            {t(s.name)}
             {value != null && <span className="font-semibold text-ink tabular">{format(value)}</span>}
           </li>
         );
@@ -121,6 +144,7 @@ export function TimeSeriesChart({
 }) {
   const gradientId = useId().replace(/:/g, "");
   const latest = data.length ? data[data.length - 1] : undefined;
+  const ticks = timeTicks(data);
 
   return (
     <div>
@@ -129,7 +153,7 @@ export function TimeSeriesChart({
           <ChartLegend series={series} latest={latest ?? undefined} format={format} />
         </div>
       )}
-      <div style={{ height }}>
+      <div style={{ height }} dir="ltr">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
             <defs>
@@ -153,10 +177,11 @@ export function TimeSeriesChart({
               type="number"
               scale="time"
               domain={["dataMin", "dataMax"]}
+              ticks={ticks}
               tickFormatter={(v: number) => formatTime(v)}
               tick={AXIS_TICK}
               tickLine={false}
-              axisLine={{ stroke: "#2b3547" }}
+              axisLine={{ stroke: AXIS_LINE }}
               minTickGap={48}
             />
             <YAxis
@@ -178,13 +203,13 @@ export function TimeSeriesChart({
                 label={{
                   value: th.label,
                   position: "insideTopRight",
-                  fill: "#9aa6b8",
+                  fill: "#a3b6cb",
                   fontSize: 10,
                 }}
               />
             ))}
             <Tooltip
-              cursor={{ stroke: "#4b5870", strokeWidth: 1 }}
+              cursor={{ stroke: "#3b5778", strokeWidth: 1 }}
               content={(props) => (
                 <ChartTooltip
                   active={props.active}
@@ -207,7 +232,7 @@ export function TimeSeriesChart({
                 isAnimationActive={false}
                 connectNulls
                 dot={false}
-                activeDot={{ r: 4, strokeWidth: 2, stroke: "#0f1520" }}
+                activeDot={{ r: 4, strokeWidth: 2, stroke: "#0c1c30" }}
               />
             ))}
           </AreaChart>
@@ -232,7 +257,7 @@ export function Sparkline({
   const gradientId = useId().replace(/:/g, "");
   const data = values.map((v, i) => ({ i, v }));
   return (
-    <div style={{ height }} aria-hidden>
+    <div style={{ height }} aria-hidden dir="ltr">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 2, right: 0, bottom: 0, left: 0 }}>
           <defs>
@@ -278,7 +303,7 @@ export function SimpleBarChart({
   xLabel?: (label: string) => string;
 }) {
   return (
-    <div style={{ height }}>
+    <div style={{ height }} dir="ltr">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap={2}>
           <CartesianGrid vertical={false} stroke={GRID} />
@@ -286,7 +311,7 @@ export function SimpleBarChart({
             dataKey="label"
             tick={AXIS_TICK}
             tickLine={false}
-            axisLine={{ stroke: "#2b3547" }}
+            axisLine={{ stroke: AXIS_LINE }}
             tickFormatter={xLabel}
             interval="preserveStartEnd"
           />
@@ -300,12 +325,12 @@ export function SimpleBarChart({
             tickCount={5}
           />
           <Tooltip
-            cursor={{ fill: "rgba(255,255,255,0.04)" }}
+            cursor={{ fill: "rgba(56,223,197,0.05)" }}
             content={(props) => {
               const datum = props.payload?.[0]?.payload as BarDatum | undefined;
               if (!props.active || !datum) return null;
               return (
-                <div className="rounded-lg border border-line-strong bg-[#0b1019]/95 px-3 py-2 text-xs shadow-xl">
+                <div className="rounded-lg border border-line-strong bg-overlay/95 px-3 py-2 text-xs shadow-xl" dir="auto">
                   <p className="font-medium text-ink-2">{xLabel ? xLabel(datum.label) : datum.label}</p>
                   <p className="mt-0.5 font-semibold text-ink tabular">{format(datum.value)}</p>
                   {datum.detail && <p className="mt-0.5 text-ink-3">{datum.detail}</p>}

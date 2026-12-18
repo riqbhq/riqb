@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response,
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from app import __version__
-from app.core import CloudPulse
+from app.core import RiqbPlatform
 from app.models import (
     Alert,
     AlertStatus,
@@ -28,11 +28,11 @@ from app.models import (
 )
 
 
-def get_platform(request: Request) -> CloudPulse:
-    return request.app.state.cloudpulse
+def get_platform(request: Request) -> RiqbPlatform:
+    return request.app.state.riqb
 
 
-Platform = Annotated[CloudPulse, Depends(get_platform)]
+Platform = Annotated[RiqbPlatform, Depends(get_platform)]
 
 router = APIRouter(prefix="/api")
 metrics_router = APIRouter()
@@ -45,7 +45,7 @@ metrics_router = APIRouter()
 
 @router.get("/health", response_model=HealthResponse, tags=["Health"])
 def health(platform: Platform) -> HealthResponse:
-    """Liveness probe for the CloudPulse API itself."""
+    """Liveness probe for the RIQB API itself."""
     return HealthResponse(
         status="ok",
         version=__version__,
@@ -108,7 +108,7 @@ def disks(platform: Platform) -> list[DiskPartition]:
 # --------------------------------------------------------------------------- #
 
 
-def _service_or_404(platform: CloudPulse, service_id: str) -> ServiceState:
+def _service_or_404(platform: RiqbPlatform, service_id: str) -> ServiceState:
     state = platform.services.get(service_id)
     if state is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Service '{service_id}' not found")

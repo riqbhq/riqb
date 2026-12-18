@@ -1,10 +1,10 @@
-"""Generate the provisioned CloudPulse Grafana dashboard.
+"""Generate the provisioned RIQB Grafana dashboard.
 
 Run from the repository root:
 
     python infra/grafana/generate_dashboard.py
 
-The output (infra/grafana/dashboards/cloudpulse-overview.json) is committed, so
+The output (infra/grafana/dashboards/riqb-overview.json) is committed, so
 Grafana can provision it without running this script. Keeping the source in
 Python makes the panel grid and queries easy to review and change.
 """
@@ -171,13 +171,13 @@ def build() -> dict:
     panels.append(row("Infrastructure health", y))
     y += 1
     panels += [
-        gauge("CPU utilization", "cloudpulse_cpu_usage_percent", CPU, 75, 90, 0, y),
-        gauge("Memory utilization", "cloudpulse_memory_usage_percent", MEM, 80, 92, 4, y),
-        gauge("Disk utilization", "cloudpulse_disk_usage_percent", DISK, 85, 95, 8, y),
-        stat("Host uptime", "cloudpulse_system_uptime_seconds", 12, y, unit="s"),
+        gauge("CPU utilization", "riqb_cpu_usage_percent", CPU, 75, 90, 0, y),
+        gauge("Memory utilization", "riqb_memory_usage_percent", MEM, 80, 92, 4, y),
+        gauge("Disk utilization", "riqb_disk_usage_percent", DISK, 85, 95, 8, y),
+        stat("Host uptime", "riqb_system_uptime_seconds", 12, y, unit="s"),
         stat(
             "Healthy services",
-            "sum(cloudpulse_service_up) - sum(cloudpulse_service_degraded)",
+            "sum(riqb_service_up) - sum(riqb_service_degraded)",
             16,
             y,
             steps=((None, GOOD),),
@@ -185,11 +185,11 @@ def build() -> dict:
         ),
         stat(
             "Active alerts",
-            "sum(cloudpulse_active_alerts)",
+            "sum(riqb_active_alerts)",
             20,
             y,
             steps=((None, GOOD), (1, WARN)),
-            description="Alerts currently firing in the CloudPulse alert engine",
+            description="Alerts currently firing in the RIQB alert engine",
         ),
     ]
     y += 6
@@ -198,8 +198,8 @@ def build() -> dict:
         timeseries(
             "CPU & memory utilization",
             [
-                target("cloudpulse_cpu_usage_percent", "CPU", "A"),
-                target("cloudpulse_memory_usage_percent", "Memory", "B"),
+                target("riqb_cpu_usage_percent", "CPU", "A"),
+                target("riqb_memory_usage_percent", "Memory", "B"),
             ],
             0,
             y,
@@ -211,8 +211,8 @@ def build() -> dict:
         timeseries(
             "Network throughput",
             [
-                target("cloudpulse_network_receive_bytes_per_second", "Received", "A"),
-                target("cloudpulse_network_transmit_bytes_per_second", "Transmitted", "B"),
+                target("riqb_network_receive_bytes_per_second", "Received", "A"),
+                target("riqb_network_transmit_bytes_per_second", "Transmitted", "B"),
             ],
             12,
             y,
@@ -226,7 +226,7 @@ def build() -> dict:
     panels.append(
         timeseries(
             "Per-core CPU utilization",
-            [target("cloudpulse_cpu_core_usage_percent", "core {{core}}")],
+            [target("riqb_cpu_core_usage_percent", "core {{core}}")],
             0,
             y,
             w=16,
@@ -235,7 +235,7 @@ def build() -> dict:
     panels.append(
         timeseries(
             "Disk utilization",
-            [target("cloudpulse_disk_usage_percent", "Disk")],
+            [target("riqb_disk_usage_percent", "Disk")],
             16,
             y,
             w=8,
@@ -255,7 +255,7 @@ def build() -> dict:
             "description": "1 = answering health checks, 0 = down",
             "datasource": DS,
             "gridPos": {"h": 9, "w": 24, "x": 0, "y": y},
-            "targets": [target("max by (service) (cloudpulse_service_up)", "{{service}}")],
+            "targets": [target("max by (service) (riqb_service_up)", "{{service}}")],
             "fieldConfig": {
                 "defaults": {
                     "color": {"mode": "thresholds"},
@@ -288,7 +288,7 @@ def build() -> dict:
     panels.append(
         timeseries(
             "Health check response time",
-            [target("max by (service) (cloudpulse_service_response_time_seconds)", "{{service}}")],
+            [target("max by (service) (riqb_service_response_time_seconds)", "{{service}}")],
             0,
             y,
             unit="s",
@@ -302,7 +302,7 @@ def build() -> dict:
             [
                 target(
                     "histogram_quantile(0.95, sum by (le, service) "
-                    "(rate(cloudpulse_service_check_duration_seconds_bucket[5m])))",
+                    "(rate(riqb_service_check_duration_seconds_bucket[5m])))",
                     "{{service}}",
                 )
             ],
@@ -319,8 +319,8 @@ def build() -> dict:
             "Health check failure ratio (10m)",
             [
                 target(
-                    'sum by (service) (rate(cloudpulse_service_checks_total{result="failure"}[10m]))'
-                    " / sum by (service) (rate(cloudpulse_service_checks_total[10m]))",
+                    'sum by (service) (rate(riqb_service_checks_total{result="failure"}[10m]))'
+                    " / sum by (service) (rate(riqb_service_checks_total[10m]))",
                     "{{service}}",
                 )
             ],
@@ -333,7 +333,7 @@ def build() -> dict:
     panels.append(
         timeseries(
             "Active alerts by severity",
-            [target("sum by (severity) (cloudpulse_active_alerts)", "{{severity}}")],
+            [target("sum by (severity) (riqb_active_alerts)", "{{severity}}")],
             12,
             y,
             unit="none",
@@ -392,10 +392,10 @@ def build() -> dict:
     )
 
     return {
-        "uid": "cloudpulse-overview",
-        "title": "CloudPulse — Infrastructure Overview",
-        "description": "Host metrics, service health and alerts exported by the CloudPulse backend.",
-        "tags": ["cloudpulse", "infrastructure", "monitoring"],
+        "uid": "riqb-overview",
+        "title": "RIQB — Infrastructure Overview",
+        "description": "Host metrics, service health and alerts exported by the RIQB backend.",
+        "tags": ["riqb", "infrastructure", "monitoring"],
         "timezone": "browser",
         "editable": True,
         "graphTooltip": 1,
@@ -424,6 +424,6 @@ def build() -> dict:
 
 
 if __name__ == "__main__":
-    out = Path(__file__).parent / "dashboards" / "cloudpulse-overview.json"
+    out = Path(__file__).parent / "dashboards" / "riqb-overview.json"
     out.write_text(json.dumps(build(), indent=2) + "\n", encoding="utf-8")
     print(f"wrote {out}")

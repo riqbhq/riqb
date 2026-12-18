@@ -15,8 +15,8 @@ RUN pip install -r requirements.txt
 COPY app ./app
 COPY config ./config
 
-RUN useradd --system --uid 10001 --no-create-home cloudpulse
-USER cloudpulse
+RUN useradd --system --uid 10001 --no-create-home riqb
+USER riqb
 
 EXPOSE 8000
 

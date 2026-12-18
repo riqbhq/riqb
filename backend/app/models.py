@@ -170,7 +170,7 @@ class Alert(BaseModel):
     target: str
     severity: AlertSeverity
     status: AlertStatus = AlertStatus.ACTIVE
-    source: str = "cloudpulse"
+    source: str = "riqb"
     title: str
     message: str
     value: float | None = None

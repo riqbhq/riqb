@@ -15,6 +15,8 @@ import { api, ApiError, type Thresholds } from "../lib/api";
 import { usePolling } from "../hooks/usePolling";
 import { useLiveData } from "../context/live-context";
 import { cx } from "../lib/status";
+import { useI18n } from "../i18n/context";
+import { localizeApiError } from "../i18n/server-text";
 import {
   Card,
   CardHeader,
@@ -47,6 +49,7 @@ function Notice({ kind, children }: { kind: "success" | "error"; children: React
 }
 
 function ThresholdForm({ initial, onSaved }: { initial: Thresholds; onSaved: () => void }) {
+  const { t, lang } = useI18n();
   const [form, setForm] = useState<Thresholds>(initial);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ kind: "success" | "error"; text: string } | null>(null);
@@ -59,10 +62,10 @@ function ThresholdForm({ initial, onSaved }: { initial: Thresholds; onSaved: () 
     setMessage(null);
     try {
       await api.updateThresholds(form);
-      setMessage({ kind: "success", text: "Thresholds saved. New values apply to the next sample." });
+      setMessage({ kind: "success", text: t("Thresholds saved. New values apply to the next sample.") });
       onSaved();
     } catch (err) {
-      setMessage({ kind: "error", text: err instanceof Error ? err.message : String(err) });
+      setMessage({ kind: "error", text: localizeApiError(lang, err instanceof Error ? err.message : String(err)) });
     } finally {
       setSaving(false);
     }
@@ -77,20 +80,20 @@ function ThresholdForm({ initial, onSaved }: { initial: Thresholds; onSaved: () 
           <fieldset key={key} className="rounded-lg border border-line bg-surface-2/40 p-4">
             <legend className="flex items-center gap-2 px-1 text-sm font-medium text-ink">
               <span className="size-2 rounded-full" style={{ background: color }} aria-hidden />
-              {label}
+              {t(label)}
             </legend>
             <div className="relative mb-4 mt-1 h-2 rounded-full bg-surface-3" aria-hidden>
-              <div className="absolute inset-y-0 left-0 rounded-l-full" style={{ width: `${warning}%`, background: color, opacity: 0.55 }} />
-              <div className="absolute inset-y-0 bg-warning/70" style={{ left: `${warning}%`, width: `${Math.max(0, critical - warning)}%` }} />
-              <div className="absolute inset-y-0 right-0 rounded-r-full bg-critical/80" style={{ left: `${critical}%` }} />
+              <div className="absolute inset-y-0 start-0 rounded-s-full" style={{ width: `${warning}%`, background: color, opacity: 0.55 }} />
+              <div className="absolute inset-y-0 bg-warning/70" style={{ insetInlineStart: `${warning}%`, width: `${Math.max(0, critical - warning)}%` }} />
+              <div className="absolute inset-y-0 end-0 rounded-e-full bg-critical/80" style={{ insetInlineStart: `${critical}%` }} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <label>
-                <span className="label">Warning at (%)</span>
+                <span className="label">{t("Warning at (%)")}</span>
                 <input className="input tabular" type="number" min={1} max={100} step={1} value={warning} onChange={(e) => update(`${key}_warning`, e.target.value)} required />
               </label>
               <label>
-                <span className="label">Critical at (%)</span>
+                <span className="label">{t("Critical at (%)")}</span>
                 <input className="input tabular" type="number" min={1} max={100} step={1} value={critical} onChange={(e) => update(`${key}_critical`, e.target.value)} required />
               </label>
             </div>
@@ -98,17 +101,17 @@ function ThresholdForm({ initial, onSaved }: { initial: Thresholds; onSaved: () 
         );
       })}
       <label className="block">
-        <span className="label">Consecutive samples before an alert fires</span>
+        <span className="label">{t("Consecutive samples before an alert fires")}</span>
         <input className="input w-32 tabular" type="number" min={1} max={100} value={form.sustain_samples} onChange={(e) => update("sustain_samples", e.target.value)} required />
-        <span className="mt-1.5 block text-xs text-ink-3">Suppresses alerts for short spikes. A value of 3 at a 5s interval means 15s of sustained load.</span>
+        <span className="mt-1.5 block text-xs text-ink-3">{t("Suppresses alerts for short spikes. A value of 3 at a 5s interval means 15s of sustained load.")}</span>
       </label>
       {message && <Notice kind={message.kind}>{message.text}</Notice>}
       <div className="flex justify-end gap-2">
         <button type="button" className="btn-ghost" onClick={() => setForm(initial)} disabled={saving}>
-          Reset
+          {t("Reset")}
         </button>
         <button type="submit" className="btn-primary" disabled={saving}>
-          {saving ? "Saving…" : "Save thresholds"}
+          {saving ? t("Saving…") : t("Save thresholds")}
         </button>
       </div>
     </form>
@@ -128,6 +131,7 @@ const EMPTY_SERVICE = {
 };
 
 function ServiceManager() {
+  const { t, lang } = useI18n();
   const services = usePolling(() => api.services(0), 10_000);
   const [form, setForm] = useState(EMPTY_SERVICE);
   const [saving, setSaving] = useState(false);
@@ -155,11 +159,11 @@ function ServiceManager() {
           .map((v) => Number(v.trim()))
           .filter((v) => Number.isFinite(v) && v > 0),
       });
-      setMessage({ kind: "success", text: `Now monitoring ${created.definition.name}.` });
+      setMessage({ kind: "success", text: t("Now monitoring {name}.", { name: created.definition.name }) });
       setForm(EMPTY_SERVICE);
       await services.refresh();
     } catch (err) {
-      setMessage({ kind: "error", text: err instanceof ApiError || err instanceof Error ? err.message : String(err) });
+      setMessage({ kind: "error", text: localizeApiError(lang, err instanceof ApiError || err instanceof Error ? err.message : String(err)) });
     } finally {
       setSaving(false);
     }
@@ -171,7 +175,7 @@ function ServiceManager() {
       setConfirming(null);
       await services.refresh();
     } catch (err) {
-      setMessage({ kind: "error", text: err instanceof Error ? err.message : String(err) });
+      setMessage({ kind: "error", text: localizeApiError(lang, err instanceof Error ? err.message : String(err)) });
     }
   };
 
@@ -180,64 +184,67 @@ function ServiceManager() {
       <form onSubmit={submit} className="space-y-4 p-5 lg:col-span-3">
         <div className="grid gap-4 sm:grid-cols-2">
           <label>
-            <span className="label">Service ID</span>
-            <input className="input font-mono" value={form.id} onChange={(e) => set("id", e.target.value.toLowerCase())} placeholder="payments-api" pattern="[a-z0-9][a-z0-9\-]{1,62}" title="Lowercase letters, digits and dashes" required />
+            <span className="label">{t("Service ID")}</span>
+            <input className="input font-mono" value={form.id} onChange={(e) => set("id", e.target.value.toLowerCase())} placeholder="payments-api" pattern="[a-z0-9][a-z0-9\-]{1,62}" title={t("Lowercase letters, digits and dashes")} required dir="ltr" />
           </label>
           <label>
-            <span className="label">Display name</span>
-            <input className="input" value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="Payments API" required maxLength={80} />
+            <span className="label">{t("Display name")}</span>
+            <input className="input" value={form.name} onChange={(e) => set("name", e.target.value)} placeholder={t("Payments API")} required maxLength={80} />
           </label>
         </div>
         <label className="block">
-          <span className="label">Health check URL</span>
-          <input className="input font-mono" type="url" value={form.url} onChange={(e) => set("url", e.target.value)} placeholder="https://api.example.com/health" required />
+          <span className="label">{t("Health check URL")}</span>
+          <input className="input font-mono" type="url" value={form.url} onChange={(e) => set("url", e.target.value)} placeholder="https://api.example.com/health" required dir="ltr" />
         </label>
         <div className="grid gap-4 sm:grid-cols-4">
           <label>
-            <span className="label">Interval (s)</span>
+            <span className="label">{t("Interval (s)")}</span>
             <input className="input tabular" type="number" min={2} max={3600} value={form.interval_seconds} onChange={(e) => set("interval_seconds", e.target.value)} required />
           </label>
           <label>
-            <span className="label">Timeout (s)</span>
+            <span className="label">{t("Timeout (s)")}</span>
             <input className="input tabular" type="number" min={0.5} max={60} step={0.5} value={form.timeout_seconds} onChange={(e) => set("timeout_seconds", e.target.value)} required />
           </label>
           <label>
-            <span className="label">Slow after (ms)</span>
+            <span className="label">{t("Slow after (ms)")}</span>
             <input className="input tabular" type="number" min={1} value={form.latency_threshold_ms} onChange={(e) => set("latency_threshold_ms", e.target.value)} required />
           </label>
           <label>
-            <span className="label">Down after</span>
+            <span className="label">{t("Down after")}</span>
             <input className="input tabular" type="number" min={1} max={20} value={form.failure_threshold} onChange={(e) => set("failure_threshold", e.target.value)} required />
           </label>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <label>
-            <span className="label">Expected status codes</span>
-            <input className="input font-mono" value={form.expected_status} onChange={(e) => set("expected_status", e.target.value)} placeholder="200, 204" required />
+            <span className="label">{t("Expected status codes")}</span>
+            <input className="input font-mono" value={form.expected_status} onChange={(e) => set("expected_status", e.target.value)} placeholder="200, 204" required dir="ltr" />
           </label>
           <label>
-            <span className="label">Group</span>
+            <span className="label">{t("Group")}</span>
             <input className="input" value={form.group} onChange={(e) => set("group", e.target.value)} placeholder="default" />
           </label>
         </div>
         {message && <Notice kind={message.kind}>{message.text}</Notice>}
         <div className="flex items-center justify-between gap-3">
-          <p className="text-xs text-ink-3">Services added here are kept in memory. Persist them in <code className="font-mono text-ink-2">backend/config/services.yaml</code>.</p>
+          <p className="text-xs text-ink-3">
+            {t("Services added here are kept in memory. Persist them in")}{" "}
+            <code className="font-mono text-ink-2">backend/config/services.yaml</code>
+          </p>
           <button type="submit" className="btn-primary shrink-0" disabled={saving}>
             <Plus className="size-4" aria-hidden />
-            {saving ? "Adding…" : "Add service"}
+            {saving ? t("Adding…") : t("Add service")}
           </button>
         </div>
       </form>
 
-      <div className="border-t border-line lg:col-span-2 lg:border-l lg:border-t-0">
-        <p className="px-5 pb-2 pt-5 text-xs font-medium uppercase tracking-wider text-ink-3">Monitored endpoints</p>
+      <div className="border-t border-line lg:col-span-2 lg:border-s lg:border-t-0">
+        <p className="px-5 pb-2 pt-5 text-xs font-medium uppercase tracking-wider text-ink-3">{t("Monitored endpoints")}</p>
         {services.error && !services.data ? (
           <ErrorState error={services.error} onRetry={services.refresh} compact />
         ) : !services.data ? (
           <LoadingBlock rows={4} />
         ) : services.data.length === 0 ? (
-          <EmptyState icon={Server} title="No services yet" description="Use the form to add your first endpoint." />
+          <EmptyState icon={Server} title={t("No services yet")} description={t("Use the form to add your first endpoint.")} />
         ) : (
           <ul className="divide-y divide-line">
             {services.data.map((s) => (
@@ -248,15 +255,15 @@ function ServiceManager() {
                     <span className="truncate">{s.definition.name}</span>
                     {s.definition.demo && <DemoBadge />}
                   </p>
-                  <p className="truncate font-mono text-[11px] text-ink-3">every {s.definition.interval_seconds}s · {s.definition.group}</p>
+                  <p className="truncate text-[11px] text-ink-3">{t("every {seconds}s · {group}", { seconds: s.definition.interval_seconds, group: s.definition.group })}</p>
                 </div>
                 {confirming === s.definition.id ? (
                   <div className="flex gap-1">
                     <button type="button" className="btn bg-critical px-2 py-1 text-xs text-white hover:bg-critical/85" onClick={() => remove(s.definition.id)}>
-                      Remove
+                      {t("Remove")}
                     </button>
                     <button type="button" className="btn-ghost px-2 py-1 text-xs" onClick={() => setConfirming(null)}>
-                      Cancel
+                      {t("Cancel")}
                     </button>
                   </div>
                 ) : (
@@ -264,7 +271,7 @@ function ServiceManager() {
                     type="button"
                     className="rounded-md p-1.5 text-ink-3 transition-colors hover:bg-critical/10 hover:text-critical-ink"
                     onClick={() => setConfirming(s.definition.id)}
-                    aria-label={`Stop monitoring ${s.definition.name}`}
+                    aria-label={t("Stop monitoring {name}", { name: s.definition.name })}
                   >
                     <Trash2 className="size-4" />
                   </button>
@@ -279,25 +286,26 @@ function ServiceManager() {
 }
 
 export default function SettingsPage() {
+  const { t } = useI18n();
   const { settings } = useLiveData();
   const s = settings.data;
 
   const integrations = s
     ? [
-        { name: "Grafana", description: "Dashboards backed by Prometheus", href: s.integrations.grafana_url, icon: BarChart3 },
-        { name: "Prometheus", description: "Scrapes /metrics and evaluates alert rules", href: s.integrations.prometheus_url, icon: Workflow },
-        { name: "Alertmanager", description: "Routes alerts back to the CloudPulse webhook", href: s.integrations.alertmanager_url, icon: BellRing },
-        { name: "API reference", description: "Interactive OpenAPI documentation", href: "/docs", icon: BookOpen },
+        { name: "Grafana", description: t("Dashboards backed by Prometheus"), href: s.integrations.grafana_url, icon: BarChart3 },
+        { name: "Prometheus", description: t("Scrapes /metrics and evaluates alert rules"), href: s.integrations.prometheus_url, icon: Workflow },
+        { name: "Alertmanager", description: t("Routes alerts back to the RIQB webhook"), href: s.integrations.alertmanager_url, icon: BellRing },
+        { name: t("API reference"), description: t("Interactive OpenAPI documentation"), href: "/docs", icon: BookOpen },
       ]
     : [];
 
   return (
     <>
-      <PageHeader title="Settings" description="Alert thresholds, monitored endpoints and integrations." />
+      <PageHeader title={t("Settings")} description={t("Alert thresholds, monitored endpoints and integrations.")} />
 
       <div className="grid gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-2">
-          <CardHeader title="Alert thresholds" subtitle="Applied at runtime by the CloudPulse alert engine" icon={SlidersHorizontal} />
+          <CardHeader title={t("Alert thresholds")} subtitle={t("Applied at runtime by the RIQB alert engine")} icon={SlidersHorizontal} />
           {settings.error && !s ? (
             <ErrorState error={settings.error} onRetry={settings.refresh} />
           ) : !s ? (
@@ -309,19 +317,19 @@ export default function SettingsPage() {
 
         <div className="space-y-6">
           <Card>
-            <CardHeader title="Platform" subtitle="Runtime configuration from environment variables" icon={CheckCircle2} />
+            <CardHeader title={t("Platform")} subtitle={t("Runtime configuration from environment variables")} icon={CheckCircle2} />
             {!s ? (
               <LoadingBlock rows={4} />
             ) : (
               <dl className="divide-y divide-line text-sm">
                 {[
                   ["Version", `v${s.version}`],
-                  ["Environment", s.environment],
-                  ["Sample interval", `${s.sample_interval_seconds}s`],
-                  ["History retained", `${s.history_size} samples (${Math.round((s.history_size * s.sample_interval_seconds) / 60)} min)`],
+                  ["Environment", t(s.environment)],
+                  ["Sample interval", t("{seconds}s", { seconds: s.sample_interval_seconds })],
+                  ["History retained", t("{count} samples ({minutes} min)", { count: s.history_size, minutes: Math.round((s.history_size * s.sample_interval_seconds) / 60) })],
                 ].map(([label, value]) => (
                   <div key={label} className="flex justify-between gap-4 px-5 py-2.5">
-                    <dt className="text-ink-3">{label}</dt>
+                    <dt className="text-ink-3">{t(label)}</dt>
                     <dd className={cx("font-medium text-ink", label === "Environment" && "capitalize")}>{value}</dd>
                   </div>
                 ))}
@@ -330,7 +338,7 @@ export default function SettingsPage() {
           </Card>
 
           <Card>
-            <CardHeader title="Integrations" subtitle="Companion observability tools" icon={Workflow} />
+            <CardHeader title={t("Integrations")} subtitle={t("Companion observability tools")} icon={Workflow} />
             {!s ? (
               <LoadingBlock rows={4} />
             ) : (
@@ -345,7 +353,7 @@ export default function SettingsPage() {
                         <p className="text-sm font-medium text-ink">{name}</p>
                         <p className="truncate text-xs text-ink-3">{description}</p>
                       </div>
-                      <ExternalLink className="size-3.5 text-ink-3 group-hover:text-ink-2" aria-hidden />
+                      <ExternalLink className="size-3.5 text-ink-3 group-hover:text-ink-2 rtl:-scale-x-100" aria-hidden />
                     </a>
                   </li>
                 ))}
@@ -356,7 +364,7 @@ export default function SettingsPage() {
       </div>
 
       <Card className="mt-6">
-        <CardHeader title="Monitored services" subtitle="Register or remove HTTP health checks" icon={Server} />
+        <CardHeader title={t("Monitored services")} subtitle={t("Register or remove HTTP health checks")} icon={Server} />
         <ServiceManager />
       </Card>
     </>

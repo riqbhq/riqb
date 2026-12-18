@@ -76,7 +76,7 @@ class AlertEngine:
         message: str,
         value: float | None = None,
         threshold: float | None = None,
-        source: str = "cloudpulse",
+        source: str = "riqb",
         started_at: datetime | None = None,
     ) -> Alert:
         now = datetime.now(UTC)
@@ -159,7 +159,7 @@ class AlertEngine:
                 rule=f"{metric}_usage",
                 target="host",
                 severity=severity,
-                title=f"High {label.lower()}",
+                title=f"High {label}",
                 message=(
                     f"{label} is {value:.1f}%, above the {severity.value} "
                     f"threshold of {threshold:.0f}%"
