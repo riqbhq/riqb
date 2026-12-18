@@ -10,7 +10,7 @@
 
 منصة مفتوحة المصدر لمراقبة البنية التحتية السحابية وموثوقية المواقع، صُممت في الرياض.
 
-[English](README.md) · [صفحة الهبوط](site/) · [دليل الهوية](docs/brand/BRAND.md) · [حزمة الإطلاق](docs/launch/LAUNCH.md)
+[English](README.md) · [الموقع](https://sauddd717.github.io/riqb/) · [دليل الهوية](docs/brand/BRAND.md) · [حزمة الإطلاق](docs/launch/LAUNCH.md)
 
 ![لوحة رِقب بالعربية](docs/screenshots/ar/overview.png)
 
