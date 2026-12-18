@@ -10,7 +10,7 @@
 checks, alerting and a Prometheus + Grafana + Alertmanager stack, all running locally with one command. The
 dashboard speaks Arabic (right-to-left) and English.**
 
-[العربية](README.ar.md) · [Landing page](site/) · [Brand guide](docs/brand/BRAND.md) · [Launch kit](docs/launch/LAUNCH.md)
+[العربية](README.ar.md) · [Website](https://sauddd717.github.io/riqb/) · [Brand guide](docs/brand/BRAND.md) · [Launch kit](docs/launch/LAUNCH.md)
 
 [![CI](https://github.com/sauddd717/riqb/actions/workflows/ci.yml/badge.svg)](https://github.com/sauddd717/riqb/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
@@ -429,6 +429,9 @@ GitHub-hosted runners only:
    security headers and guards, Prometheus scrapes RIQB and loaded its rules, Grafana provisioned the
    dashboard, and Alertmanager is ready
 
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) checks that every file the landing page references
+exists, then deploys `site/` to GitHub Pages.
+
 ## Upgrading from CloudPulse
 
 The rebrand renames every identifier, so an existing CloudPulse deployment needs three changes:
@@ -457,9 +460,12 @@ RIQB also publishes its ports on `127.0.0.1` only. If you reached CloudPulse fro
 
 ## Landing page
 
+**Live at https://sauddd717.github.io/riqb/**
+
 [`site/`](site/) is a static, dependency-free bilingual landing page (Arabic by default, English on request)
-with self-hosted fonts. It can be published at no cost on Cloudflare Pages or GitHub Pages. See
-[site/README.md](site/README.md).
+with self-hosted fonts and no third-party requests.
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes it to GitHub Pages whenever a change
+under `site/` reaches `main`. See [site/README.md](site/README.md).
 
 ## Future improvements
 

@@ -12,7 +12,7 @@ purchased.** Each step below is for the founder to take when ready.
 | Link preview image (1200 × 630) | [`../brand/riqb-social-card.png`](../brand/riqb-social-card.png) |
 | Screenshots, English | [`../screenshots/`](../screenshots/) |
 | Screenshots, Arabic | [`../screenshots/ar/`](../screenshots/ar/) |
-| Landing page | [`../../site/`](../../site/) |
+| Landing page | https://sauddd717.github.io/riqb/ (source: [`../../site/`](../../site/)) |
 
 ## Launch checklist
 
@@ -28,8 +28,8 @@ Cost target: **0 SAR**. Every item is free unless marked.
 - [x] **Repository details**: description set to *RIQB | رِقب — Cloud infrastructure monitoring & website
       reliability · Monitor. Detect. Protect.* and topics `arabic`, `rtl`, `saudi-arabia` added (GitHub allows
       20 topics, so `psutil` made way).
-- [ ] **Landing page**: publish [`site/`](../../site/) on Cloudflare Pages or GitHub Pages
-      ([instructions](../../site/README.md)). Free on a `*.pages.dev` or `*.github.io` address.
+- [x] **Landing page**: published free on GitHub Pages at https://sauddd717.github.io/riqb/, redeployed automatically from
+      [`site/`](../../site/) ([details](../../site/README.md)).
 - [ ] **Domain** *(paid, optional)*: only after name clearance. `.sa` domains are registered through SaudiNIC.
 - [ ] **LinkedIn company page**: name *RIQB | رِقب*, tagline *Monitor. Detect. Protect.*, industry *IT Services
       and IT Consulting* or *Software Development*, location Riyadh, logo `icon-512.png`, cover

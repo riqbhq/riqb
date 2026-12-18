@@ -12,16 +12,18 @@ python -m http.server 4173 --directory site
 
 Then open http://127.0.0.1:4173.
 
-## Publish for free
+## Publishing
 
-**Cloudflare Pages**: *Workers & Pages → Create → Pages → Connect to Git*, pick the repository, leave the build
-command empty and set the output directory to `site`. The page is served at `https://<project>.pages.dev`.
+The page is live at **https://sauddd717.github.io/riqb/**. [`../.github/workflows/pages.yml`](../.github/workflows/pages.yml) deploys this
+folder to GitHub Pages on every push to `main` that changes it (or by hand: *Actions → Landing page → Run
+workflow*). It first checks that every asset the page references exists.
 
-**GitHub Pages**: *Settings → Pages → Build and deployment → GitHub Actions*, then add a workflow that uploads the
-`site` folder with `actions/upload-pages-artifact` and deploys it with `actions/deploy-pages`.
+The canonical link, `og:url`, `og:image` and `twitter:image` hold absolute URLs on that address, because link
+previews on LinkedIn, X and WhatsApp need them. If you move to a custom domain such as `riqb.sa`, add it under
+*Settings → Pages → Custom domain* and update those four URLs.
 
-Before publishing, replace `assets/social-card.png` in `og:image` with an absolute URL
-(`https://<your-domain>/assets/social-card.png`): link previews on LinkedIn and X need an absolute address.
+Cloudflare Pages works too, also free: *Workers & Pages → Create → Pages → Connect to Git*, leave the build
+command empty and set the output directory to `site`.
 
 ## Updating the screenshots
 
