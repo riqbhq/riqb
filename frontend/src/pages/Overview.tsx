@@ -44,6 +44,13 @@ const HEALTH_BANNER: Record<
   HealthState,
   { title: string; icon: ComponentType<LucideProps>; ring: string; iconClass: string; glow: string }
 > = {
+  pending: {
+    title: "Waiting for the first health checks",
+    icon: Clock,
+    ring: "border-line-strong",
+    iconClass: "bg-surface-3 text-ink-2",
+    glow: "from-brand/8",
+  },
   healthy: {
     title: "All systems operational",
     icon: ShieldCheck,

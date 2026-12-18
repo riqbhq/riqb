@@ -45,6 +45,11 @@ const TITLES: Record<string, string> = {
 };
 
 const HEALTH: Record<HealthState, { label: string; className: string; dot: string }> = {
+  pending: {
+    label: "Awaiting first checks",
+    className: "border-line-strong bg-surface-3 text-ink-2",
+    dot: "bg-ink-3",
+  },
   healthy: {
     label: "All systems operational",
     className: "border-good/30 bg-good/10 text-good-ink",

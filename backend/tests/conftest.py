@@ -118,5 +118,6 @@ def platform(settings, fake_backend) -> RiqbPlatform:
 @pytest.fixture
 def client(settings, platform) -> Iterator[TestClient]:
     app = create_app(settings, platform)
-    with TestClient(app) as test_client:
+    # Host must be one of Settings.allowed_hosts; "testserver" is not.
+    with TestClient(app, base_url="http://localhost:8000") as test_client:
         yield test_client

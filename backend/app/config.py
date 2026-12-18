@@ -14,6 +14,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Always accepted as Host headers: a DNS rebinding attack needs a domain the
+# attacker controls, never one of these.
+LOOPBACK_HOSTS = ("localhost", "127.0.0.1", "[::1]")
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -28,7 +32,16 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
 
     # CORS origins allowed to call the API (comma separated in the env var).
+    # Browser writes (POST, PUT, DELETE) are only accepted from these origins
+    # or from the origin the API itself is served on.
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+
+    # Host names the API answers to besides the loopback names below (comma
+    # separated, ports ignored). Requests carrying any other Host header are
+    # rejected, which blocks DNS rebinding. Add your server's name or IP when
+    # you expose RIQB beyond this machine; "*.example.com" allows a domain
+    # and "*" turns the check off.
+    allowed_hosts: str = ""
 
     # System metrics sampling.
     sample_interval_seconds: float = Field(default=5.0, ge=1.0, le=300.0)
@@ -62,6 +75,11 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def allowed_host_list(self) -> list[str]:
+        extra = [h.strip() for h in self.allowed_hosts.split(",") if h.strip()]
+        return [*LOOPBACK_HOSTS, *(h for h in extra if h not in LOOPBACK_HOSTS)]
 
 
 @lru_cache

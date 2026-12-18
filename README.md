@@ -12,7 +12,7 @@ dashboard speaks Arabic (right-to-left) and English.**
 
 [العربية](README.ar.md) · [Landing page](site/) · [Brand guide](docs/brand/BRAND.md) · [Launch kit](docs/launch/LAUNCH.md)
 
-[![CI](https://github.com/sauddd717/cloudpulse-monitoring-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/sauddd717/cloudpulse-monitoring-platform/actions/workflows/ci.yml)
+[![CI](https://github.com/sauddd717/riqb/actions/workflows/ci.yml/badge.svg)](https://github.com/sauddd717/riqb/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.168-009688?logo=fastapi&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
@@ -102,7 +102,7 @@ All screenshots are of the running application with real measurements from the d
 | Frontend | React 19, TypeScript 6, Vite 8, Tailwind CSS 4, Recharts 3, Lucide icons, React Router 7, self-hosted Inter and IBM Plex Sans Arabic |
 | Observability | Prometheus 3.17, Alertmanager 0.35, Grafana 13.4 |
 | Infrastructure | Docker (multi-stage builds, non-root backend), Docker Compose, nginx |
-| Quality and CI | Pytest (59 tests), Ruff, ESLint 10 + typescript-eslint, `tsc`, GitHub Actions, promtool, amtool |
+| Quality and CI | Pytest (92 tests), Ruff, ESLint 10 + typescript-eslint, `tsc`, GitHub Actions, promtool, amtool |
 
 ## Architecture
 
@@ -204,7 +204,7 @@ riqb/
 Requirements: Docker Engine 24+ with Compose v2.24 or newer.
 
 ```bash
-git clone https://github.com/sauddd717/cloudpulse-monitoring-platform.git riqb
+git clone https://github.com/sauddd717/riqb.git
 cd riqb
 
 # Optional: customise ports, thresholds and the Grafana admin password
@@ -229,6 +229,35 @@ Alertmanager volumes.
 > Inside a container psutil reports what the container can see: CPU, memory and uptime come from the host
 > kernel, while disk usage refers to the container's root filesystem. Run the backend directly on a machine
 > (see below) to monitor that machine.
+
+## Security model
+
+RIQB has no user accounts yet (see [Future improvements](#future-improvements)). It is built to run on the
+machine it monitors or on a trusted private network, and it defends itself accordingly:
+
+- **Loopback only by default.** Compose publishes every port (dashboard, API, Prometheus, Alertmanager and
+  Grafana) on `127.0.0.1`, so other machines on your network cannot reach them.
+- **No cross-site writes.** The API rejects `POST`, `PUT` and `DELETE` requests whose `Origin` header names
+  another website, so a page open in your browser cannot add, delete or re-check services or change
+  thresholds. The dashboard itself, the origins in `RIQB_CORS_ORIGINS`, and clients that send no `Origin`
+  (curl, scripts, Prometheus, Alertmanager) are not affected.
+- **Known host names only.** The API answers only to `localhost`, `127.0.0.1`, `[::1]` and the names in
+  `RIQB_ALLOWED_HOSTS`. Requests with any other `Host` header get `400`, which blocks DNS-rebinding attacks.
+- **No secrets in service URLs.** A service URL that contains a user name or password is rejected (`422`),
+  because the API, the dashboard and the logs would show it. Monitor an endpoint that needs no credentials.
+- **Security headers.** nginx sends `X-Content-Type-Options`, `X-Frame-Options` and `Referrer-Policy` on every
+  page, and the backend keeps health-check URLs out of its routine logs.
+
+To open RIQB to other machines, put it behind a firewall or a reverse proxy that asks for a login, then set
+in `.env`:
+
+```bash
+RIQB_BIND_ADDRESS=0.0.0.0                       # or the IP of one network interface
+RIQB_ALLOWED_HOSTS=192.168.1.20,monitor.lan     # the names you will type in the browser
+```
+
+Grafana has its own login, and anonymous visitors can only view dashboards (`GRAFANA_ANONYMOUS_ENABLED=false`
+turns that off). Prometheus and Alertmanager have no login at all: keep them on loopback or behind the proxy.
 
 ## Local development
 
@@ -268,6 +297,10 @@ Every backend setting is an environment variable with the `RIQB_` prefix. You ca
 | `RIQB_ALERT_SUSTAIN_SAMPLES` | `3` | Consecutive breaching samples before an alert fires |
 | `RIQB_DISK_PATH` | drive or `/` of the working directory | Volume used for the headline disk figure |
 | `RIQB_GRAFANA_URL` / `_PROMETHEUS_URL` / `_ALERTMANAGER_URL` | `http://localhost:…` | Links shown in the UI |
+| `RIQB_CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Other web origins allowed to call the API from a browser, writes included |
+| `RIQB_ALLOWED_HOSTS` | empty | Host names the API answers to besides `localhost`, `127.0.0.1` and `[::1]` ([Security model](#security-model)) |
+
+Docker Compose adds `RIQB_BIND_ADDRESS` (default `127.0.0.1`), the interface its published ports listen on.
 
 A service definition looks like this:
 
@@ -350,7 +383,7 @@ curl -s http://localhost:8000/api/overview
 ## Testing
 
 ```bash
-# Backend: lint, format check, 59 tests
+# Backend: lint, format check, 92 tests
 cd backend
 ruff check . && ruff format --check .
 pytest -v
@@ -373,13 +406,15 @@ docker run --rm -v "$PWD/infra/alertmanager:/etc/alertmanager:ro" --entrypoint a
 The backend suite covers:
 
 - **API and health endpoints**: response shapes, validation errors, CORS, OpenAPI coverage
+- **Security**: cross-site writes rejected, host allow-list (DNS rebinding), credential-free service URLs,
+  services added while the scheduler runs
 - **Metrics**: values are real (memory total and core count match psutil), and `/metrics` agrees with the REST API
 - **Service monitoring**: up, degraded, down and recovery transitions, timeouts, connection errors, expected
   status codes, bounded history, the scheduler, YAML loading with environment expansion
 - **Alert logic**: sustained breaches, spike suppression, escalation, resolution, acknowledgement, service
   downtime and latency alerts, the Alertmanager webhook
-- **Infrastructure**: every Compose service has a health check, restart policy and internal network; volumes
-  persist data; no inline secrets; and every `riqb_*` metric used by a Prometheus rule or Grafana panel
+- **Infrastructure**: every Compose service has a health check, restart policy and internal network; ports
+  are published on loopback; volumes persist data; no inline secrets; and every `riqb_*` metric used by a Prometheus rule or Grafana panel
   is actually exported by the backend
 
 ### Continuous integration
@@ -390,8 +425,9 @@ GitHub-hosted runners only:
 1. **Backend**: Ruff lint, Ruff format check, pytest
 2. **Frontend**: ESLint, TypeScript, Arabic translation coverage, production build
 3. **Infrastructure**: `docker compose config`, `promtool check config` (including rules), `amtool check-config`
-4. **Integration**: `docker compose up --build --wait`, then checks that the UI and API respond, Prometheus
-   scrapes RIQB and loaded its rules, Grafana provisioned the dashboard, and Alertmanager is ready
+4. **Integration**: `docker compose up --build --wait`, then checks that the UI and API respond with their
+   security headers and guards, Prometheus scrapes RIQB and loaded its rules, Grafana provisioned the
+   dashboard, and Alertmanager is ready
 
 ## Upgrading from CloudPulse
 
@@ -415,6 +451,9 @@ docker compose up -d --build --wait
 
 On Windows PowerShell, rename the keys with
 `(Get-Content .env) -replace '^CLOUDPULSE_','RIQB_' | Set-Content -Encoding utf8 .env`.
+
+RIQB also publishes its ports on `127.0.0.1` only. If you reached CloudPulse from other machines, read
+[Security model](#security-model) and set `RIQB_BIND_ADDRESS` and `RIQB_ALLOWED_HOSTS`.
 
 ## Landing page
 
