@@ -26,20 +26,25 @@ Write the two names together as `RIQB | رِقب`, or `RIQB (رِقب)` in runni
 | Mark | [`riqb-mark.svg`](riqb-mark.svg) | On navy or dark backgrounds, next to the wordmark |
 | App icon | [`riqb-app-icon.svg`](riqb-app-icon.svg) | Favicon, app icons, avatars (navy tile included) |
 | PNG icons | [`../../frontend/public/`](../../frontend/public/) | `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png` |
-| LinkedIn banner | [`riqb-linkedin-banner.png`](riqb-linkedin-banner.png) | Company page cover, 1584 × 396 |
+| LinkedIn company cover | [`riqb-linkedin-company-cover.png`](riqb-linkedin-company-cover.png) | [Company page](https://www.linkedin.com/company/riqb/) cover, 1128 × 191 rendered at 2× (2256 × 382); the left quarter is kept clear for the page logo |
+| LinkedIn profile banner | [`riqb-linkedin-banner.png`](riqb-linkedin-banner.png) | Personal profile background, 1584 × 396 |
 | Social card | [`riqb-social-card.png`](riqb-social-card.png) | Open Graph / link previews, 1200 × 630 |
 
 The mark is a shield containing an open eye: **monitor** (the eye watches), **detect** (the pupil is the point of
 focus) and **protect** (the shield). Keep clear space around it of at least a quarter of its width. Do not
 rotate, outline, recolour or add effects other than the soft turquoise glow used in the product.
 
-The banner and social card are rendered from the HTML sources in [`templates/`](templates/), so they can be
+The covers and social card are rendered from the HTML sources in [`templates/`](templates/), so they can be
 edited and regenerated with any headless browser:
 
 ```powershell
 & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --hide-scrollbars `
   --force-device-scale-factor=1 --window-size=1584,396 --screenshot="$PWD\riqb-linkedin-banner.png" `
   "file:///$($PWD -replace '\\','/')/templates/linkedin-banner.html"
+
+& "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --hide-scrollbars `
+  --force-device-scale-factor=2 --window-size=1128,191 --screenshot="$PWD\riqb-linkedin-company-cover.png" `
+  "file:///$($PWD -replace '\\','/')/templates/linkedin-company-cover.html"
 ```
 
 ## Colour

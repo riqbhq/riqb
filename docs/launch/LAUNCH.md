@@ -1,13 +1,15 @@
 # RIQB | رِقب — Launch kit
 
-Everything needed to announce RIQB, ready to copy. **Nothing here has been published, registered or
-purchased.** Each step below is for the founder to take when ready.
+Everything needed to announce RIQB, ready to copy. The landing page and the LinkedIn company page are live,
+but **nothing has been posted, registered or purchased yet.** Each open step below is for the founder to take
+when ready.
 
 ## Assets
 
 | Asset | File |
 | --- | --- |
-| LinkedIn company cover (1584 × 396) | [`../brand/riqb-linkedin-banner.png`](../brand/riqb-linkedin-banner.png) |
+| LinkedIn company cover (1128 × 191, at 2×) | [`../brand/riqb-linkedin-company-cover.png`](../brand/riqb-linkedin-company-cover.png) |
+| LinkedIn profile banner (1584 × 396) | [`../brand/riqb-linkedin-banner.png`](../brand/riqb-linkedin-banner.png) |
 | Logo / avatar (512 × 512) | [`../../frontend/public/icon-512.png`](../../frontend/public/icon-512.png) |
 | Link preview image (1200 × 630) | [`../brand/riqb-social-card.png`](../brand/riqb-social-card.png) |
 | Screenshots, English | [`../screenshots/`](../screenshots/) |
@@ -31,10 +33,16 @@ Cost target: **0 SAR**. Every item is free unless marked.
 - [x] **Landing page**: published free on Cloudflare Pages at https://riqb.pages.dev/, redeployed automatically from
       [`site/`](../../site/) ([details](../../site/README.md)).
 - [ ] **Domain** *(paid, optional)*: only after name clearance. `.sa` domains are registered through SaudiNIC.
-- [ ] **LinkedIn company page**: name *RIQB | رِقب*, tagline *Monitor. Detect. Protect.*, industry *IT Services
-      and IT Consulting* or *Software Development*, location Riyadh, logo `icon-512.png`, cover
-      `riqb-linkedin-banner.png`.
+- [x] **LinkedIn company page**: live at [linkedin.com/company/riqb](https://www.linkedin.com/company/riqb/).
+      Name *RIQB | رِقب*, tagline *Monitor. Detect. Protect. Cloud infrastructure monitoring & website
+      reliability, built in Riyadh.*, industry *Software Development*, headquarters Riyadh, founded 2026, logo
+      `icon-512.png`, cover `riqb-linkedin-company-cover.png`, bilingual About, 11 specialties and a
+      *Visit website* button to https://riqb.pages.dev/. No posts yet.
+- [x] **Founder profile**: *Founder* role at RIQB from December 2026, linked to the company page and added with
+      *Notify network* off; headline starts *Founder @ RIQB*; About opens with a line about RIQB; contact info
+      lists https://riqb.pages.dev/ and the renamed GitHub account.
 - [ ] **Announcement post**: one of the posts below, with the Arabic dashboard screenshot or the social card.
+      Post it from the personal profile, then reshare it from the company page.
 - [ ] **Verification before going public**: run the full stack with `docker compose up -d --build --wait`,
       check both languages on desktop and on a phone, and run `npm audit` and `pip-audit`.
 
